@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Адвент-календар — командний проєкт | Creator IT Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-black: #0a0a0c; --bg-card: #141519; --bg-card-alt: #1b1d24;
+      --creator-orange: #f59e0b; --creator-orange-deep: #ea580c;
+      --ua-blue: #0057b7; --ua-yellow: #ffd700;
+      --text-white: #fff; --text-muted: #d1d5db; --text-dim: #9ca3af;
+      --accent-green: #10b981; --accent-cyan: #06b6d4; --accent-red: #ef4444; --accent-violet: #a78bfa;
+      --react: #9feaf9;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --fs-body: clamp(14px, 1.15vw, 17px);
+      --fs-card-title: clamp(15px, 1.35vw, 20px);
+      --fs-code: clamp(12px, 1vw, 15px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: #050507; }
+    body {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text-white); min-height: 100vh;
+      background-color: var(--bg-black);
+      border-top: 14px solid var(--creator-orange); border-left: 14px solid var(--creator-orange);
+      background-image:
+        radial-gradient(circle at 80% 20%, rgba(97,218,251,.07), transparent 45%),
+        radial-gradient(rgba(245,158,11,.14) 1px, transparent 1.5px),
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: auto, 60px 60px, 60px 60px, 60px 60px;
+      background-position: 0 0, 30px 30px, 0 0, 0 0;
+      background-attachment: fixed;
+    }
+    button { font-family: inherit; }
+    a { color: var(--react); }
+
+    /* ---------- TOP BAR ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 10px clamp(14px, 3vw, 40px); background: rgba(10,10,12,.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar .mini-logo { width: 128px; height: auto; flex-shrink: 0; cursor: pointer; }
+    .tb-lesson { font-size: 13px; font-weight: 800; color: var(--text-dim); letter-spacing: .06em; text-transform: uppercase; }
+    .tb-lesson b { color: var(--creator-orange); }
+    .tb-progress { flex: 1; min-width: 120px; height: 8px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .tb-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fbbf24, #f97316); transition: width .5s; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(245,158,11,.35); padding: 6px 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; color: #f3f4f6; white-space: nowrap;
+    }
+    .pill.score { border-color: var(--creator-orange); color: #fbbf24; font-family: var(--mono); }
+    .pill.btn { cursor: pointer; }
+    .pill.btn:hover { border-color: var(--creator-orange); }
+    .pill.net { border-color: rgba(16,185,129,.45); color: #6ee7b7; font-size: 12px; }
+    .pill.net i { font-style: normal; }
+    .pill.net.off { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+
+    main { padding: clamp(16px, 3vh, 34px) clamp(14px, 3vw, 40px) 60px; max-width: 1500px; margin: 0 auto; }
+    .screen { animation: slideIn .35s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- TITLE / START ---------- */
+    .title-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(20px, 3vw, 40px); align-items: center; min-height: calc(100vh - 140px); }
+    .eyebrow { color: var(--creator-orange); font-size: clamp(11.5px, 1vw, 14px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 18px 0 14px; }
+    .hero-title { font-size: clamp(34px, 4.4vw, 64px); font-weight: 900; line-height: 1.06; letter-spacing: -.02em; margin-bottom: 16px; }
+    .orange-slash { color: var(--creator-orange); font-weight: 900; margin-right: 6px; display: inline-block; transform: skewX(-6deg); }
+    .highlight-gold { background: linear-gradient(90deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .highlight-react { background: linear-gradient(90deg, #61dafb 0%, #06b6d4 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-subtitle { font-size: clamp(14px, 1.25vw, 19px); color: var(--text-muted); line-height: 1.5; max-width: 640px; margin-bottom: 20px; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+    .title-artwork img { width: 100%; max-width: 440px; display: block; margin: 0 auto; border-radius: 18px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.65)); }
+    .join { background: var(--bg-card); border: 1.5px solid rgba(245,158,11,.35); border-radius: 22px; padding: 20px 22px; max-width: 620px; display: flex; flex-direction: column; gap: 14px; }
+    .join label.lbl { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--creator-orange); }
+    .inp {
+      width: 100%; font: 600 17px Montserrat, sans-serif; color: #fff; background: #0d0f14;
+      border: 1.5px solid rgba(255,255,255,.16); border-radius: 12px; padding: 12px 14px; outline: none;
+    }
+    .inp:focus { border-color: var(--creator-orange); box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+    .groups { display: flex; flex-wrap: wrap; gap: 8px; }
+    .groups button { font-weight: 800; font-size: 14px; padding: 9px 16px; border-radius: 10px; cursor: pointer; color: #e5e7eb; background: #1b1d24; border: 1.5px solid rgba(255,255,255,.16); }
+    .groups button.on { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .form-msg { color: #fca5a5; font-size: 14px; font-weight: 600; min-height: 1em; }
+
+    /* ---------- BUTTONS ---------- */
+    .nav-btn {
+      background: #1b1d24; color: #fff; border: 1px solid rgba(255,255,255,.16);
+      padding: 11px 18px; border-radius: 11px; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .2s; white-space: nowrap; text-decoration: none;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .nav-btn.primary { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .nav-btn.primary:hover:not(:disabled) { background: #fbbf24; }
+    .nav-btn.ghost { background: transparent; }
+    .nav-btn.big { font-size: 16px; padding: 14px 24px; }
+    .linkish { background: none; border: 0; color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ---------- HEADER ---------- */
+    .slide-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .slide-step-tag {
+      display: inline-flex; align-items: center; gap: 8px; background: rgba(245,158,11,.14);
+      border: 1px solid var(--creator-orange); color: var(--creator-orange);
+      font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 12px; border-radius: 8px;
+    }
+    .slide-step-tag.solo { background: rgba(16,185,129,.14); border-color: var(--accent-green); color: #34d399; }
+    .slide-step-tag.together { background: rgba(6,182,212,.12); border-color: var(--accent-cyan); color: #67e8f9; }
+    .slide-step-tag.game { background: rgba(167,139,250,.12); border-color: var(--accent-violet); color: #c4b5fd; }
+    .slide-step-tag.pts { background: rgba(251,191,36,.1); border-color: #fbbf24; color: #fde68a; font-family: var(--mono); letter-spacing: .04em; }
+    .slide-title { font-size: clamp(24px, 2.6vw, 40px); font-weight: 900; line-height: 1.15; }
+
+    /* ---------- LAYOUT ---------- */
+    .body { display: grid; gap: clamp(12px, 1.6vw, 22px); margin-bottom: 18px; }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .stage { background: linear-gradient(145deg, #13151c 0%, #0d0f14 100%); border: 1.5px solid rgba(245,158,11,.28); border-radius: 24px; padding: 18px; }
+    .card { background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 18px; transition: border-color .25s; min-width: 0; }
+    .card:hover { border-color: rgba(245,158,11,.6); }
+    .card-kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--creator-orange); margin-bottom: 6px; }
+    .card-title { font-size: var(--fs-card-title); font-weight: 800; margin-bottom: 5px; line-height: 1.25; }
+    .card-desc, .txt { font-size: var(--fs-body); color: var(--text-muted); line-height: 1.55; }
+    .txt strong, .card-desc strong { color: #fff; }
+    code { font-family: var(--mono); font-size: .9em; background: rgba(97,218,251,.1); color: #a5f3fc; padding: 1px 6px; border-radius: 6px; }
+    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    ul.clean li { padding-left: 22px; position: relative; font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; }
+    ul.clean li::before { content: '/'; position: absolute; left: 4px; color: var(--creator-orange); font-weight: 900; }
+    ul.clean li strong { color: #fff; }
+    .shot { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); cursor: zoom-in; }
+    .shot-cap { font-size: 12.5px; color: var(--text-dim); font-weight: 600; margin-top: 6px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+    /* ---------- CODE ---------- */
+    .code-win { background: #0b0d12; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; overflow: hidden; min-width: 0; }
+    .code-bar { display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: #15171e; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .code-bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .code-bar i:nth-child(1) { background: #ef4444; } .code-bar i:nth-child(2) { background: #f59e0b; } .code-bar i:nth-child(3) { background: #10b981; }
+    .code-bar span { margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--text-dim); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .copy-btn { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); color: var(--text-muted); font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 7px; cursor: pointer; }
+    .copy-btn:hover { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    pre.code { font-family: var(--mono); font-size: var(--fs-code); line-height: 1.6; color: #e5e7eb; padding: 12px 16px; overflow: auto; white-space: pre; }
+    pre.code.term { color: #d1fae5; }
+    .tok-k { color: #f472b6; } .tok-s { color: #a3e635; } .tok-c { color: #6b7280; font-style: italic; }
+    .tok-t { color: #61dafb; } .tok-n { color: #fbbf24; } .tok-f { color: #fdba74; }
+
+    /* ---------- STEPS / HINTS ---------- */
+    .steps { display: flex; flex-direction: column; gap: 9px; counter-reset: st; }
+    .step {
+      display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; cursor: pointer;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px 14px;
+      font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; transition: border-color .2s, opacity .2s;
+    }
+    .step::before {
+      counter-increment: st; content: counter(st); width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.6); color: #34d399;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px;
+    }
+    .step strong { color: #fff; }
+    .step.done { opacity: .55; border-color: rgba(16,185,129,.5); }
+    .step.done::before { content: '✓'; background: var(--accent-green); color: #000; }
+    .hint {
+      border: 1px dashed rgba(245,158,11,.5); border-radius: 12px; padding: 10px 14px; cursor: pointer; position: relative;
+      font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; background: rgba(245,158,11,.05);
+    }
+    .hint .h-label { font-weight: 800; color: var(--creator-orange); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; margin-right: 8px; }
+    .hint .h-body { filter: blur(6px); user-select: none; transition: filter .3s; }
+    .hint.open .h-body { filter: none; user-select: text; }
+    .hint:not(.open)::after { content: 'натисни, щоб відкрити'; position: absolute; right: 14px; top: -9px; background: var(--bg-black); padding: 0 6px; font-size: 11px; color: var(--text-dim); font-weight: 700; }
+    .checkpoint { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.45); border-radius: 14px; padding: 11px 15px; font-size: var(--fs-body); line-height: 1.5; color: #d1fae5; font-weight: 600; }
+    .checkpoint b { color: #34d399; }
+    .speech-box { background: rgba(245,158,11,.1); border-left: 5px solid var(--creator-orange); border-radius: 14px; padding: 12px 16px; }
+    .speech-box .txt strong { color: var(--creator-orange); }
+
+    /* ---------- MAP ---------- */
+    .map-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .lv-card {
+      position: relative; overflow: hidden; text-align: left; color: #fff; cursor: pointer;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 18px 18px 16px;
+      display: flex; flex-direction: column; gap: 8px; transition: transform .2s, border-color .2s;
+    }
+    .lv-card::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--accent-green); }
+    .lv-card.quiz::before { background: var(--accent-violet); }
+    .lv-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--creator-orange); }
+    .lv-card.locked { opacity: .45; cursor: not-allowed; }
+    .lv-card.here { border-color: var(--creator-orange); box-shadow: 0 0 0 2px rgba(245,158,11,.35); }
+    .lv-num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: #34d399; }
+    .lv-card.quiz .lv-num { color: #c4b5fd; }
+    .lv-title { font-size: var(--fs-card-title); font-weight: 800; line-height: 1.25; }
+    .lv-kind { font-size: 13px; color: var(--text-dim); font-weight: 600; }
+    .lv-state { margin-top: auto; display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 9px; background: rgba(255,255,255,.06); color: var(--text-muted); }
+    .st-pending { background: rgba(251,191,36,.12); color: #fde68a; }
+    .st-ok { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .st-ret { background: rgba(239,68,68,.15); color: #fca5a5; }
+    .st-go { background: var(--creator-orange); color: #000; }
+    .lv-comment { font-size: 13px; color: #fecaca; line-height: 1.4; }
+
+    /* ---------- TASK ---------- */
+    .task { margin-top: 26px; border: 1.5px solid rgba(245,158,11,.45); border-radius: 24px; padding: clamp(16px, 2vw, 24px); background: linear-gradient(145deg, rgba(245,158,11,.07), rgba(13,15,20,.6)); }
+    .task.quiz { border-color: rgba(167,139,250,.5); background: linear-gradient(145deg, rgba(167,139,250,.07), rgba(13,15,20,.6)); }
+    .task h3 { font-size: clamp(19px, 1.8vw, 26px); font-weight: 900; margin-bottom: 6px; }
+    .task .sub { color: var(--text-muted); font-size: var(--fs-body); line-height: 1.5; margin-bottom: 14px; }
+    .shoot { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .shoot li { list-style: none; padding-left: 26px; position: relative; font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; }
+    .shoot li::before { content: '📸'; position: absolute; left: 0; }
+    .shoot li strong { color: #fff; }
+    .drop {
+      border: 2px dashed rgba(245,158,11,.55); border-radius: 18px; padding: 22px; text-align: center; cursor: pointer;
+      background: rgba(245,158,11,.04); transition: background .2s, border-color .2s;
+    }
+    .drop.over { background: rgba(245,158,11,.14); border-color: #fbbf24; }
+    .drop .big { font-size: 34px; }
+    .drop .t1 { font-weight: 800; font-size: 16px; margin: 6px 0 4px; }
+    .drop .t2 { color: var(--text-dim); font-size: 13.5px; line-height: 1.5; }
+    .kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 3px; background: #1f2128; color: #fff; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .thumb { position: relative; width: 150px; height: 104px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); background: #000; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .thumb button { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 8px; border: 0; background: rgba(0,0,0,.75); color: #fff; cursor: pointer; font-weight: 900; }
+    .thumb .tm { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.7); font-size: 11px; padding: 3px 7px; color: #d1d5db; font-weight: 600; }
+    textarea.inp { font-size: 15px; resize: vertical; min-height: 64px; margin-top: 14px; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    .status-box { border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; font-size: var(--fs-body); line-height: 1.5; font-weight: 600; }
+    .status-box.pending { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.5); color: #fde68a; }
+    .status-box.ok { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.5); color: #d1fae5; }
+    .status-box.ret { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.55); color: #fecaca; }
+    .status-box b { color: #fff; }
+
+    /* quiz */
+    .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .quiz-q { background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; position: relative; }
+    .qq-n { position: absolute; right: 14px; top: 10px; font-family: var(--mono); font-weight: 900; color: rgba(167,139,250,.5); font-size: 20px; }
+    .qq-t { font-size: var(--fs-card-title); font-weight: 800; line-height: 1.35; padding-right: 26px; }
+    .qq-opts { display: flex; flex-direction: column; gap: 7px; }
+    .qq-opts button { text-align: left; font-size: var(--fs-body); font-weight: 600; color: var(--text-muted); background: #1b1d24; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 9px 12px; cursor: pointer; transition: all .2s; line-height: 1.4; }
+    .qq-opts button:hover { border-color: var(--accent-violet); color: #fff; }
+    .qq-opts button.ok { background: rgba(16,185,129,.2); border-color: var(--accent-green); color: #d1fae5; }
+    .qq-opts button.bad { background: rgba(239,68,68,.16); border-color: var(--accent-red); color: #fecaca; text-decoration: line-through; }
+    .qq-ex { display: none; font-size: 14px; color: #c4b5fd; line-height: 1.45; }
+    .quiz-q.done .qq-ex { display: block; }
+    .quiz-q.done { border-color: rgba(167,139,250,.5); }
+    .quiz-score { font-family: var(--mono); font-size: 14px; color: #c4b5fd; background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.5); padding: 3px 12px; border-radius: 10px; margin-left: 10px; vertical-align: middle; }
+
+    .bottom-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+
+    /* final */
+    .big-score { font-size: clamp(56px, 7vw, 96px); font-weight: 900; line-height: 1; font-family: var(--mono); }
+    .res-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: var(--fs-body); color: var(--text-muted); }
+    .res-row b { color: #fff; font-family: var(--mono); }
+
+    /* overlays */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: #1b1d24; border: 1px solid var(--creator-orange); color: #fff; padding: 11px 20px; border-radius: 12px; font-size: 14.5px; font-weight: 700; opacity: 0; transition: all .25s; z-index: 90; pointer-events: none; max-width: 92vw; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(0,0,0,.25); border-top-color: #000; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      body { border-top-width: 8px; border-left-width: 8px; }
+      .title-grid, .cols-2, .cols-3, .map-grid { grid-template-columns: 1fr; }
+      .title-grid { min-height: 0; }
+      .title-artwork { order: -1; }
+      .title-artwork img { max-width: 300px; }
+      .tb-lesson, .tb-progress { display: none; }
+      .topbar { position: static; gap: 8px; padding: 8px 12px; }
+      .topbar .mini-logo { width: 96px; }
+      .pill { font-size: 12px; padding: 5px 10px; }
+      .pill.net { padding: 5px 8px; }
+      .pill.net span { display: none; }
+    }
+    /* ---------- завантаження, таблиці, код ---------- */
+    .dl { display: flex; align-items: center; gap: 16px; text-decoration: none; color: #fff; background: linear-gradient(135deg, rgba(245,158,11,.18), rgba(245,158,11,.04)); border: 1.5px solid var(--creator-orange); border-radius: 18px; padding: 16px 20px; transition: transform .2s, background .2s; }
+    .dl:hover { transform: translateY(-2px); background: linear-gradient(135deg, rgba(245,158,11,.28), rgba(245,158,11,.08)); }
+    .dl .ic { width: 52px; height: 52px; flex: none; border-radius: 14px; background: var(--creator-orange); color: #000; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; }
+    .dl .t { display: block; font-weight: 800; font-size: var(--fs-card-title); }
+    .dl .d { display: block; color: var(--text-dim); font-size: 13.5px; margin-top: 3px; line-height: 1.45; }
+    .tbl { overflow-x: auto; }
+    .tbl table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .tbl td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,.06); color: var(--text-muted); vertical-align: top; line-height: 1.45; }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .hint .h-body.block { display: block; margin-top: 8px; }
+    .hint .h-body.block .code-win { margin-top: 8px; }
+    .sub-title { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: .02em; margin-top: 4px; }
+    .card .code-win { margin-top: 10px; }
+    /* ---------- командний проєкт ---------- */
+    .join .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .join .two > div { display: flex; flex-direction: column; gap: 8px; }
+    .title-artwork svg { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+    .grow { flex: 1; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab { background: #15171e; border: 1px solid rgba(255,255,255,.12); color: var(--text-muted); padding: 10px 16px; border-radius: 12px; cursor: pointer; font: 800 14.5px Montserrat, sans-serif; display: inline-flex; align-items: center; gap: 8px; }
+    .tab.on { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); display: inline-block; }
+    .tab.on .dot-live { background: #000; box-shadow: none; }
+    .linkish { background: none; border: 0; color: var(--text-dim); font: 600 13px Montserrat, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .warn { color: #fca5a5; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row .inp, .grow-inp { flex: 1; min-width: 240px; font-size: 15px; padding: 10px 12px; }
+    .status-box { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); }
+    .chip { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: rgba(16,185,129,.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
+    .chip.ok { background: rgba(167,139,250,.16); color: #c4b5fd; border-color: rgba(167,139,250,.5); }
+    .chip.bad { background: rgba(239,68,68,.12); color: #fca5a5; border-color: rgba(239,68,68,.45); }
+
+    .team-card { margin-bottom: 22px; border-color: rgba(245,158,11,.45); gap: 12px; display: flex; flex-direction: column; }
+    .tc-head { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+    .tc-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mates { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mate { background: #1b1d24; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 700; color: var(--text-muted); }
+    .mate.on { border-color: rgba(16,185,129,.6); color: #fff; }
+    .mate small { color: var(--text-dim); font-family: var(--mono); font-weight: 600; }
+
+    .steps-list { display: flex; flex-direction: column; gap: 14px; }
+    .step-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 16px 20px; }
+    .step-card.done { border-color: rgba(16,185,129,.45); }
+    .step-card.done .step-body { display: none; }
+    .sc-n { width: 40px; height: 40px; border-radius: 12px; background: rgba(245,158,11,.14); border: 1px solid var(--creator-orange); color: var(--creator-orange); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 17px; }
+    .step-card.done .sc-n { background: var(--accent-green); border-color: var(--accent-green); color: #000; }
+    .step-body ol, .step-body ul { margin: 6px 0 6px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .step-body p { margin: 6px 0; }
+    .step-body .code-win { margin: 8px 0; }
+    .invite-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .inv { display: grid; grid-template-columns: 1.2fr 1fr auto auto; gap: 10px; align-items: center; background: #0d0f14; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 7px 12px; font-weight: 700; }
+    .org-mini { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+    .om { background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 10px 14px; font-weight: 700; color: var(--text-muted); }
+    .om.done { color: #fff; border-color: rgba(16,185,129,.45); }
+
+    .progress-line.big { height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 6px 0 18px; }
+    .progress-line.big i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #fbbf24); transition: width .5s; }
+    .kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .kcol { background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
+    .kcol-h { font-weight: 900; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); display: flex; justify-content: space-between; padding: 4px 6px; }
+    .kcol-h span { font-family: var(--mono); }
+    .kcol-doing .kcol-h { color: #fde68a; } .kcol-review .kcol-h { color: #c4b5fd; } .kcol-done .kcol-h { color: #6ee7b7; }
+    .kcard { text-align: left; color: #fff; background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-left: 4px solid #64748b; border-radius: 14px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; font-family: inherit; transition: transform .15s, border-color .15s; }
+    .kcard:hover { transform: translateY(-2px); border-color: rgba(245,158,11,.7); }
+    .kcard.lvl-easy { border-left-color: #22c55e; } .kcard.lvl-medium { border-left-color: #fbbf24; } .kcard.lvl-hard { border-left-color: #ef4444; } .kcard.lvl-content { border-left-color: #a78bfa; }
+    .kcard.mine { box-shadow: 0 0 0 2px var(--creator-orange); }
+    .kc-top { display: flex; justify-content: space-between; align-items: center; }
+    .kc-icon { font-size: 22px; } .kc-pts { font-family: var(--mono); font-size: 12px; font-weight: 800; color: #fde68a; }
+    .kc-title { font-weight: 800; font-size: 14.5px; line-height: 1.3; }
+    .kc-meta { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+    .kc-who { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+    .kempty { color: var(--text-dim); font-size: 13px; text-align: center; padding: 18px 0; font-weight: 600; }
+
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 50; display: none; align-items: flex-start; justify-content: center; padding: 3vh 16px; overflow: auto; }
+    .modal.open { display: flex; }
+    .mcard { position: relative; background: #101116; border: 1px solid rgba(245,158,11,.4); border-top: 6px solid var(--creator-orange); border-radius: 22px; padding: 22px 24px; width: min(1180px, 100%); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+    .mclose { position: sticky; top: 0; align-self: flex-end; margin-bottom: -44px; z-index: 2; }
+    .mt-title { font-size: clamp(22px, 2.2vw, 32px); font-weight: 900; margin: 6px 0 12px; }
+    .big-idea { font-size: clamp(18px, 1.8vw, 26px); font-weight: 800; line-height: 1.35; padding: 14px 20px; border-radius: 18px; margin-bottom: 16px; background: linear-gradient(135deg, rgba(245,158,11,.16), rgba(245,158,11,.03)); border: 1.5px solid var(--creator-orange); }
+    .big-idea.small { font-size: clamp(15px, 1.3vw, 18px); font-weight: 700; }
+    .checkpoint ul.clean { margin-top: 6px; }
+    .sos-offer { margin-top: 16px; display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1.5px dashed rgba(239,68,68,.55); background: rgba(239,68,68,.06); border-radius: 18px; padding: 14px 18px; }
+    .sos-offer > div { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 6px; }
+    .sos-btn { border-color: var(--accent-red); color: #fecaca; background: rgba(239,68,68,.12); }
+    .sos-btn:hover:not(:disabled), .sos-btn.armed { background: var(--accent-red) !important; border-color: var(--accent-red) !important; color: #fff !important; }
+    .sos-wrap { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 16px; }
+    .sos-content { display: flex; flex-direction: column; gap: 12px; }
+    .task-actions .inp { margin: 0; }
+
+    /* фокус */
+    .focus { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 42%, rgba(245,158,11,.20), rgba(5,5,7,.97) 62%); backdrop-filter: blur(14px); }
+    body.focus-lock .focus { display: flex; }
+    body.focus-lock { overflow: hidden; }
+    body.focus-lock #app, body.focus-lock .topbar, body.focus-lock .modal { filter: blur(12px); pointer-events: none; user-select: none; }
+    .focus-in { max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .focus .eye { font-size: clamp(72px, 10vw, 130px); animation: look 3.2s ease-in-out infinite; }
+    @keyframes look { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-12px); } 60% { transform: translateX(12px); } }
+    .focus h2 { font-size: clamp(30px, 4.2vw, 60px); font-weight: 900; line-height: 1.1; }
+    .focus-msg { font-size: clamp(16px, 1.5vw, 21px); color: #fde68a; font-weight: 700; }
+    .focus-small { color: var(--text-dim); font-size: 14px; font-weight: 600; }
+
+    /* /tasks */
+    .t-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .t-nav { position: sticky; top: 74px; display: flex; flex-direction: column; gap: 5px; max-height: calc(100vh - 90px); overflow: auto; }
+    .t-nav .t-h { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--creator-orange); margin: 8px 0 2px 4px; }
+    .t-nav button { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; text-align: left; color: var(--text-muted); background: var(--bg-card); border: 1px solid rgba(255,255,255,.08); border-radius: 11px; padding: 8px 10px; cursor: pointer; font: 700 13px Montserrat, sans-serif; }
+    .t-nav button.on { background: rgba(245,158,11,.14); border-color: var(--creator-orange); color: #fff; }
+    .t-nav .cnt { font-family: var(--mono); font-size: 11px; color: #fde68a; }
+    .t-nav .t-foot { font-size: 12.5px; color: var(--text-dim); font-weight: 600; margin: 8px 4px; line-height: 1.6; }
+    .t-block { margin-top: 14px; }
+    body.t-hide .t-sos { filter: blur(8px); user-select: none; }
+
+    @media (max-width: 1100px) { .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .join .two, .kanban, .t-layout { grid-template-columns: 1fr; } .t-nav { position: static; max-height: none; } .inv { grid-template-columns: 1fr auto; } }
+
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar" style="display:none">
+    <div class="logo-slot"></div>
+    <div class="tb-lesson">React · <b>Командний проєкт</b></div>
+    <span class="pill" id="tb-team">🎄</span>
+    <span class="grow" style="flex:1"></span>
+    <span class="pill score" id="tb-score" title="Ваші бали">⭐ 0</span>
+    <span class="pill btn" id="tb-who" title="Змінити ім’я">👤 —</span>
+    <span class="pill net" id="tb-net"><i>🟢</i><span>Наживо</span></span>
+  </header>
+  <main id="app"></main>
+  <div class="modal" id="modal"><div class="mcard" id="mcard"><button class="nav-btn ghost mclose" data-close>✕</button><div id="mbody"></div></div></div>
+  <div class="focus" id="focus" aria-live="polite"><div class="focus-in"><div class="eye">👀</div><h2>Дивись на екран викладача</h2>
+    <div class="focus-msg" id="focus-msg" hidden></div><p class="focus-small">Зараз слухаємо. Сторінка відкриється сама, щойно викладач завершить пояснення.</p></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="/tasks.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { TASKS, STEPS, ORG, LVL } = window.ADVENT;
+    const TASK = Object.fromEntries(TASKS.map((t) => [t.id, t]));
+    const KEY = 'creator-advent-student';
+    const TEACHER = location.pathname === '/tasks';
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+    const app = $('#app');
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    // ---------- стан ----------
+    const newId = () => 's-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
+    function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.id) return o; } catch (e) {} return { id: newId(), first: '', last: '' }; }
+    let S = load();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+    let V = null;          // { me, team, mates } із сервера
+    let META = { focus: { on: false } };
+    let ONLINE = false;
+    let TAB = S.tab || 'start';
+    let OPEN = null;       // відкрите завдання в модалці
+    const SOS_HTML = {};
+
+    async function api(path, body) {
+      const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw Object.assign(new Error(j.error || 'Помилка ' + r.status), { code: r.status });
+      return j;
+    }
+    const act = (path, body) => api(path, { id: S.id, ...body }).then((j) => { if (j.me) setV(j); return j; });
+
+    // ---------- логотип і код ----------
+    const LOGO = (id) => `<svg class="mini-logo" viewBox="0 0 350 110" xmlns="http://www.w3.org/2000/svg" aria-label="Creator IT Academy">
+      <polygon points="34,12 45,12 20,76 9,76" fill="#f39200" />
+      <text x="48" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55" letter-spacing="-1">creat</text>
+      <g transform="translate(222, 49)"><clipPath id="${id}"><circle cx="0" cy="0" r="16.5" /></clipPath>
+        <g clip-path="url(#${id})"><rect x="-18" y="-18" width="36" height="18" fill="#0057b7" /><rect x="-18" y="0" width="36" height="18" fill="#ffd700" /></g></g>
+      <text x="244" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55">r</text>
+      <text x="33" y="102" fill="#9ca3af" font-family="Montserrat, sans-serif" font-weight="400" font-size="28" letter-spacing="1.5">IT Academy</text></svg>`;
+    $('.logo-slot').outerHTML = LOGO('ua-top');
+    function highlight(src, term) {
+      const re = term
+        ? /(#[^\n]*)|\b(git|npm|cd|node)\b|((?<=\s)--?[\w-]*)/g
+        : /(\{\/\*[\s\S]*?\*\/\}|\/\/[^\n]*)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|(=>|<\/?[A-Za-z][\w.]*|<\/?>|\/?>)|\b(import|from|export|default|function|return|const|let|if|else|true|false|null|new|async|await|try|catch|finally|throw)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()/g;
+      let out = '', last = 0, m;
+      while ((m = re.exec(src))) {
+        out += esc(src.slice(last, m.index)); const t = esc(m[0]);
+        if (term) out += m[1] ? `<span class="tok-c">${t}</span>` : m[2] ? `<span class="tok-k">${t}</span>` : `<span class="tok-n">${t}</span>`;
+        else { const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? (m[0] === '=>' ? 'k' : 't') : m[4] ? 'k' : m[5] ? 'n' : 'f'; out += `<span class="tok-${cls}">${t}</span>`; }
+        last = re.lastIndex;
+      }
+      return out + esc(src.slice(last));
+    }
+    function decorate(root) {
+      $$('.code-win', root).forEach((win) => {
+        if (win.dataset.done) return; win.dataset.done = 1;
+        const pre = win.querySelector('pre.code'); const raw = pre.textContent;
+        pre.dataset.raw = raw; pre.innerHTML = highlight(raw, !!win.dataset.term);
+        const bar = document.createElement('div'); bar.className = 'code-bar';
+        bar.innerHTML = `<i></i><i></i><i></i><span>${esc(win.dataset.file || '')}</span><button class="copy-btn" type="button">Копіювати</button>`;
+        win.prepend(bar);
+      });
+    }
+    const code = (file, src, term) => `<div class="code-win" data-file="${esc(file)}"${term ? ' data-term="1"' : ''}><pre class="code${term ? ' term' : ''}">${esc(src)}</pre></div>`;
+    const fmt = (t) => new Date(t).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+    // ---------- мережа ----------
+    function setNet(ok) { ONLINE = ok; const n = $('#tb-net'); n.innerHTML = ok ? '<i>🟢</i><span>Наживо</span>' : '<i>🟠</i><span>Немає зв’язку</span>'; n.classList.toggle('off', !ok); }
+    let es = null;
+    function listen() {
+      if (es) es.close();
+      es = new EventSource('/api/stream?id=' + encodeURIComponent(S.id));
+      es.addEventListener('meta', (e) => { META = JSON.parse(e.data); setNet(true); applyFocus(); });
+      es.addEventListener('me', (e) => { setV(JSON.parse(e.data)); setNet(true); });
+      es.onerror = () => setNet(false);
+      es.onopen = () => setNet(true);
+    }
+    function setV(v) {
+      const old = V; V = v; notify(old, v); head();
+      if (TAB && $('#tabs')) render();
+    }
+    function notify(a, b) {
+      if (!a || !b || !b.team) return;
+      for (const [tid, c] of Object.entries(b.team.board)) {
+        if (c.by !== b.me.id) continue; const was = a.team && a.team.board[tid];
+        if (was && was.st !== c.st && c.st === 'done') toast(`✅ ${TASK[tid].title}: зараховано!`);
+        if (was && was.st !== c.st && c.st === 'returned') toast(`↩ ${TASK[tid].title}: треба доробити`);
+      }
+      if (!a.me.lead && b.me.lead) toast('👑 Вас призначено головним команди!');
+      if (!a.team && b.team) toast(`🎉 Ви в команді «${b.team.name}»`);
+    }
+    let wT = null, lastPos = '';
+    function where() { const k = TAB + '|' + (OPEN || ''); if (k === lastPos || !V) return; lastPos = k; clearTimeout(wT); wT = setTimeout(() => api('/api/where', { id: S.id, tab: TAB, task: OPEN || '' }).catch(() => {}), 250); }
+
+    // ---------- шапка і вкладки ----------
+    function head() {
+      const on = !!V && !TEACHER;
+      $('#topbar').style.display = on || TEACHER ? '' : 'none';
+      if (TEACHER) return;
+      if (!V) return;
+      $('#tb-team').textContent = V.team ? `🎄 ${V.team.name}` : '⏳ Без команди';
+      $('#tb-score').textContent = `⭐ ${V.me.points}`;
+      $('#tb-who').textContent = `${V.me.lead ? '👑' : '👤'} ${S.first} ${S.last}`;
+    }
+    function tabsHtml() {
+      const tabs = [['start', '🚀 Мій старт'], ['board', '📋 Дошка'], ['lead', V && V.me.lead ? '👑 Задачі головного' : '👑 Головний'], ['git', '📖 Шпаргалка git']];
+      return `<nav class="tabs" id="tabs">${tabs.map(([k, l]) => `<button class="tab ${TAB === k ? 'on' : ''}" data-tab="${k}">${l}${k === 'board' && myCard() ? ' <span class="dot-live"></span>' : ''}</button>`).join('')}</nav>`;
+    }
+    function render() {
+      if (!V) return;
+      // зберегти те, що учень уже надрукував, — оновлення з сервера не мають це стирати
+      const keep = {}; $$('input.inp, textarea.inp').forEach((i) => { if (i.id) keep[i.id] = i.value; });
+      const foc = document.activeElement && document.activeElement.id; const sel = foc && document.activeElement.selectionStart;
+      const y = $('#mcard') ? $('#mcard').scrollTop : 0;
+      app.innerHTML = `<section class="screen">${tabsHtml()}<div id="tab-body"></div></section>`;
+      const box = $('#tab-body');
+      if (TAB === 'start') box.innerHTML = startTab();
+      if (TAB === 'board') box.innerHTML = boardTab();
+      if (TAB === 'lead') box.innerHTML = leadTab();
+      if (TAB === 'git') box.innerHTML = gitTab();
+      decorate(box);
+      if (OPEN) { openTask(OPEN, true); $('#mcard').scrollTop = y; }
+      for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el && v) el.value = v; }
+      if (foc) { const el = document.getElementById(foc); if (el) { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) {} } }
+      where();
+    }
+
+    // ---------- старт ----------
+    function renderStart(msg) {
+      $('#topbar').style.display = 'none';
+      app.innerHTML = `<section class="screen title-grid" id="start-screen">
+        <div>
+          <div class="eyebrow">Курс Frontend · Модуль React · Командний проєкт</div>
+          <h1 class="hero-title"><span class="highlight-react">Адвент-</span><br><span class="orange-slash">/</span><span class="highlight-gold">календар</span></h1>
+          <p class="hero-subtitle">Робимо справжній проєкт командою: спільний репозиторій на GitHub, завдання з дошки, pull request-и — і сайт в інтернеті. Кожне завдання додає в календар нове віконце чи функцію.</p>
+          <div class="meta-badges"><span class="pill">👥 команди по 4–5</span><span class="pill">📋 ${TASKS.length} завдань на дошці</span><span class="pill">🐙 GitHub</span><span class="pill">🚀 Render</span></div>
+          <div class="join">
+            <div class="two">
+              <div><label class="lbl" for="first">Ім’я</label><input class="inp" id="first" maxlength="30" autocomplete="given-name" placeholder="Олена"></div>
+              <div><label class="lbl" for="last">Прізвище</label><input class="inp" id="last" maxlength="30" autocomplete="family-name" placeholder="Коваль"></div>
+            </div>
+            <div class="form-msg" id="form-msg">${esc(msg || '')}</div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="nav-btn primary big" id="go">Почати →</button></div>
+          </div>
+        </div>
+        <div class="title-artwork">${ART}</div>
+      </section>`;
+      $('#first').value = S.first || ''; $('#last').value = S.last || '';
+      ['#first', '#last'].forEach((q) => $(q).addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); }));
+      $('#go').addEventListener('click', join);
+    }
+    async function join() {
+      const tidy = (v) => v.trim().replace(/\s+/g, ' ');
+      const first = tidy($('#first').value), last = tidy($('#last').value);
+      if (first.length < 2) return renderStart('Введи ім’я');
+      if (last.length < 2) return renderStart('Введи прізвище');
+      S.first = first; S.last = last; save();
+      const b = $('#go'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Підключаємося…';
+      try { const j = await api('/api/hello', { id: S.id, first, last }); V = j; head(); render(); applyFocus(); }
+      catch (e) { renderStart(ONLINE ? e.message : 'Немає зв’язку з сервером. Спробуй ще раз.'); }
+    }
+    const ART = `<svg viewBox="0 0 440 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Адвент-календар">
+      <rect x="30" y="30" width="380" height="340" rx="28" fill="#13203a" stroke="#ef4444" stroke-width="3"/>
+      ${Array.from({ length: 12 }, (_, i) => { const x = 58 + (i % 4) * 84, y = 64 + Math.floor(i / 4) * 96; const open = i < 5; const em = ['❄️', '🍪', '💡', '🎮', '💬', '🎁', '⭐', '🦌', '🎄', '🔔', '🧦', '☃️'][i];
+        return `<rect x="${x}" y="${y}" width="72" height="80" rx="14" fill="${open ? '#1e3a5f' : '#172644'}" stroke="${open ? '#fbbf24' : '#24365c'}" stroke-width="2"/><text x="${x + 10}" y="${y + 24}" fill="#fbbf24" font-family="Montserrat" font-weight="900" font-size="17">${i + 1}</text><text x="${x + 36}" y="${y + 62}" text-anchor="middle" font-size="${open ? 28 : 22}">${open ? em : '🔒'}</text>`; }).join('')}
+    </svg>`;
+
+    // ---------- 🚀 Мій старт ----------
+    const stepSt = (id) => ((V.me.steps || {})[id] || {}).st;
+    function repoUrl() { return V.team && V.team.repo ? 'https://github.com/' + V.team.repo : ''; }
+    function teamCard() {
+      const t = V.team;
+      if (!t) return `<div class="status-box pending">⏳ <b>Чекаємо на розподіл команд.</b> Викладач додасть вас до команди — сторінка оновиться сама. А поки зробіть кроки 1 і 2 нижче.</div>`;
+      const lead = V.mates.find((m) => m.lead);
+      return `<div class="team-card card">
+        <div class="tc-head"><div><div class="card-kicker">Ваша команда</div><div class="card-title" style="font-size:22px">🎄 ${esc(t.name)}</div></div>
+          <div class="tc-links">${t.repo ? `<a class="nav-btn" href="${repoUrl()}" target="_blank" rel="noopener">🐙 Репозиторій</a>` : '<span class="pill">🐙 репозиторію ще немає</span>'}${t.site ? `<a class="nav-btn primary" href="${esc(t.site)}" target="_blank" rel="noopener">🚀 Сайт команди</a>` : ''}<span class="pill score">⭐ команда: ${t.points}</span></div></div>
+        <div class="mates">${V.mates.map((m) => `<span class="mate ${m.online ? 'on' : ''}">${m.lead ? '👑' : '👤'} ${esc(m.name)}${m.gh ? ` <small>@${esc(m.gh)}</small>` : ' <small class="warn">без GitHub</small>'}</span>`).join('')}</div>
+        <div class="txt">${lead ? `Головний — <b>${esc(lead.name)}</b>: створює репозиторій, запрошує вас і публікує сайт.` : 'Головного ще не призначено.'}</div>
+      </div>`;
+    }
+    function stepBody(s) {
+      const t = V.team; const gh = V.me.gh || 'ваш-github';
+      const repoName = t && t.repo ? t.repo.split('/')[1] : 'advent-calendar';
+      return s.body
+        .replace('__CLONE__', code('Термінал', `git clone ${repoUrl() || 'https://github.com/…/advent-calendar'}.git\ncd ${repoName}\nnpm install\nnpm run dev`, true))
+        .replace('__ME_BRANCH__', code('Термінал', `git checkout main\ngit pull\ngit checkout -b task/me-${gh}`, true))
+        .replace('__ME_PUSH__', code('Термінал', `git add .\ngit commit -m "Додав(ла) себе в команду 👋"\ngit push -u origin task/me-${gh}`, true))
+        .replace('__GH__', esc(gh));
+    }
+    function stepAction(s) {
+      const st = stepSt(s.id); const t = V.team;
+      if (s.id === 'gh') return st === 'done'
+        ? `<div class="status-box ok">✅ Ваш GitHub: <b>@${esc(V.me.gh)}</b> · <button class="linkish" data-act="gh-edit">змінити</button></div>`
+        : `<div class="row"><input class="inp" id="gh-user" placeholder="username на GitHub" value="${esc(V.me.gh)}" autocomplete="off"><button class="nav-btn primary" data-act="gh">Перевірити</button></div>`;
+      if (s.id === 'me') {
+        const m = (V.me.steps || {}).me || {};
+        if (!t || !t.repo) return '<div class="txt">🔒 Відкриється, коли зʼявиться репозиторій команди.</div>';
+        if (!V.me.gh) return '<div class="txt">🔒 Спершу вкажіть свій GitHub (крок 1).</div>';
+        if (m.st === 'done') return `<div class="status-box ok">✅ Pull request злито — ви в команді! <a href="${esc(m.pr)}" target="_blank" rel="noopener">${esc(m.pr)}</a></div>`;
+        return `${m.st === 'review' ? `<div class="status-box pending">⏳ Pull request здано — чекає, поки головний його злиє. ${prChip(m.prInfo)} <a href="${esc(m.pr)}" target="_blank" rel="noopener">відкрити</a> · <button class="linkish" data-act="check">перевірити зараз</button>${m.warn ? `<br>⚠️ ${esc(m.warn)}` : ''}</div>` : ''}
+          <div class="row"><input class="inp" id="pr-me" placeholder="https://github.com/${esc(t.repo)}/pull/1" value="${esc(m.pr || '')}"><button class="nav-btn primary" data-act="me-pr">${m.st === 'review' ? 'Оновити' : 'Здати'}</button></div>`;
+      }
+      // git, accept, clone — самопідтвердження
+      if ((s.id === 'accept' || s.id === 'clone') && (!t || !t.repo)) return '<div class="txt">🔒 Відкриється, коли головний створить репозиторій.</div>';
+      if (s.id === 'accept' && !(t.org.invite || {}).st) {
+        return `<div class="txt">⏳ Головний ще не позначив, що запросив усіх. Запрошення вже прийшло? Тоді приймайте.</div><button class="nav-btn" data-act="step" data-step="accept">Я прийняв(ла) запрошення</button>`;
+      }
+      return st === 'done' ? `<div class="status-box ok">✅ Готово · <button class="linkish" data-act="unstep" data-step="${s.id}">скасувати</button></div>` : `<button class="nav-btn primary" data-act="step" data-step="${s.id}">Готово</button>`;
+    }
+    function startTab() {
+      const steps = STEPS.filter((s) => s.lead || !V.me.lead);
+      const done = steps.filter((s) => stepSt(s.id) === 'done').length;
+      return `${teamCard()}
+        <div class="slide-header"><div><div class="tag-row"><div class="slide-step-tag together">Мій старт · ${done} / ${steps.length}</div></div><h2 class="slide-title"><span class="orange-slash">/</span>Підготуйтесь до роботи в команді</h2></div>
+          ${done === steps.length ? '<button class="nav-btn primary big" data-tab="board">До дошки завдань →</button>' : ''}</div>
+        <div class="steps-list">${steps.map((s, i) => `<div class="step-card ${stepSt(s.id) === 'done' ? 'done' : ''}">
+          <div class="sc-n">${stepSt(s.id) === 'done' ? '✓' : i + 1}</div>
+          <div class="stack"><div class="card-title">${s.icon} ${esc(s.title)} ${s.pts ? `<span class="slide-step-tag pts">⭐ ${s.pts}</span>` : ''}</div>
+          <div class="txt step-body">${stepBody(s)}</div>${stepAction(s)}</div></div>`).join('')}</div>`;
+    }
+
+    // ---------- 📋 Дошка ----------
+    const myCard = () => V && V.team && Object.entries(V.team.board).find(([, c]) => c.by === V.me.id && (c.st === 'doing' || c.st === 'returned'));
+    const nameOf = (id) => { const m = V.mates.find((x) => x.id === id); return m ? m.name : 'хтось'; };
+    const prChip = (i) => !i ? '' : i.error ? `<span class="chip bad">⚠️ ${esc(i.error)}</span>` : i.merged ? '<span class="chip ok">🟣 злито</span>' : i.state === 'open' ? '<span class="chip">🟢 відкритий</span>' : '<span class="chip bad">⚪ закритий без злиття</span>';
+    function col(st) {
+      const b = V.team.board;
+      if (st === 'free') return TASKS.filter((t) => !b[t.id]);
+      return TASKS.filter((t) => b[t.id] && (st === 'doing' ? ['doing', 'returned'].includes(b[t.id].st) : b[t.id].st === st));
+    }
+    function cardHtml(t) {
+      const c = V.team.board[t.id]; const mine = c && c.by === V.me.id;
+      const [dot, lvl] = LVL[t.lvl];
+      return `<button class="kcard lvl-${t.lvl} ${mine ? 'mine' : ''}" data-task="${t.id}">
+        <div class="kc-top"><span class="kc-icon">${t.icon}</span><span class="kc-pts">⭐ ${t.pts}</span></div>
+        <div class="kc-title">${esc(t.title)}</div>
+        <div class="kc-meta">${dot} ${lvl} · ${esc(t.topic)}</div>
+        ${c ? `<div class="kc-who">${mine ? '🙋 Ви' : '👤 ' + esc(nameOf(c.by))}${c.st === 'returned' ? ' · <b class="warn">↩ доробити</b>' : ''}${c.sos ? ' · 🆘' : ''}</div>` : ''}
+        ${c && c.prInfo ? `<div>${prChip(c.prInfo)}</div>` : ''}
+      </button>`;
+    }
+    function boardTab() {
+      const t = V.team;
+      if (!t) return '<div class="status-box pending">⏳ Дошка зʼявиться, коли вас додадуть до команди.</div>';
+      const done = col('done').length; const mine = myCard();
+      const lock = !t.repo ? '<div class="status-box pending">🔒 Завдання можна буде брати, коли головний створить репозиторій. А поки — роздивіться дошку.</div>' : !V.me.gh ? '<div class="status-box pending">🔒 Щоб брати завдання, вкажіть свій GitHub у «Мій старт».</div>' : '';
+      return `<div class="slide-header"><div><div class="tag-row"><div class="slide-step-tag">Дошка команди</div><div class="slide-step-tag pts">✅ ${done} / ${TASKS.length}</div></div>
+          <h2 class="slide-title"><span class="orange-slash">/</span>🎄 ${esc(t.name)}</h2></div>
+          <div class="txt" style="max-width:520px">Беріть одне завдання за раз. Здали pull request — можна брати наступне. Злиття в <code>main</code> зараховує завдання автоматично.</div></div>
+        ${lock}
+        ${mine ? `<div class="status-box ok" style="cursor:pointer" data-task="${mine[0]}">🔨 Ваше завдання зараз: <b>${TASK[mine[0]].icon} ${esc(TASK[mine[0]].title)}</b> — натисніть, щоб відкрити</div>` : ''}
+        <div class="progress-line big"><i style="width:${Math.round(done / TASKS.length * 100)}%"></i></div>
+        <div class="kanban">
+          ${[['free', '🟦 Вільні'], ['doing', '🔨 В роботі'], ['review', '👀 На перевірці'], ['done', '✅ Готово']].map(([k, l]) => { const list = col(k);
+            return `<div class="kcol kcol-${k}"><div class="kcol-h">${l} <span>${list.length}</span></div>${list.map(cardHtml).join('') || '<div class="kempty">порожньо</div>'}</div>`; }).join('')}
+        </div>`;
+    }
+    function gitFlow(t) {
+      return code('1. Почати завдання', `git checkout main\ngit pull\ngit checkout -b ${t.branch}`, true) +
+        code('2. Зберегти і надіслати', `git add .\ngit commit -m "${t.icon} ${t.title}"\ngit push -u origin ${t.branch}`, true);
+    }
+    function taskBody(t, teacher) {
+      const [dot, lvl] = LVL[t.lvl];
+      return `<div class="tag-row"><div class="slide-step-tag">${dot} ${lvl}</div><div class="slide-step-tag pts">⭐ ${t.pts} балів</div><div class="slide-step-tag together">${esc(t.topic)}</div></div>
+        <h3 class="mt-title">${t.icon} ${esc(t.title)}</h3>
+        <div class="big-idea small">${t.desc}</div>
+        <div class="body cols-2">
+          <div class="stack"><div class="card-kicker">Що зробити</div><div class="steps">${t.steps.map((x) => `<div class="step"><div>${x}</div></div>`).join('')}</div>
+            <div class="checkpoint"><b>✅ Готово, коли:</b><ul class="clean">${t.check.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+          <div class="stack">
+            ${t.slots.length ? `<div class="card-kicker">Що розкоментувати у спільних файлах</div>${code('Рядки з міткою ✏️ [' + t.id + ']', t.slots.join('\n'))}<div class="txt">Лише свої рядки! Чужі мітки не чіпайте — так не буде конфліктів.</div>` : ''}
+            <div class="card-kicker">Git для цього завдання</div>${gitFlow(t)}
+            <div class="txt">3. На GitHub: <b>Compare &amp; pull request</b> → <b>Create pull request</b> → скопіюйте адресу і здайте нижче.</div>
+            ${t.hints.map(([l, h]) => `<div class="hint ${teacher ? 'open' : ''}"><span class="h-label">💡 ${l}</span><span class="h-body">${h}</span></div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function taskActions(t) {
+      const c = V.team && V.team.board[t.id]; const mine = c && c.by === V.me.id;
+      const can = V.team && V.team.repo && V.me.gh;
+      if (!c) {
+        if (!can) return '<div class="status-box pending">🔒 Брати завдання можна, коли є репозиторій команди і ваш GitHub.</div>';
+        if (myCard()) return '<div class="status-box pending">Ви вже виконуєте інше завдання. Здайте його або відмовтесь — і беріть це.</div>';
+        return '<div class="task-actions"><button class="nav-btn primary big" data-act="book">✋ Взяти собі</button><span class="txt">Після цього завдання бачитимуть як ваше.</span></div>';
+      }
+      if (!mine) return `<div class="status-box">${c.st === 'done' ? '✅ Виконано' : '🔨 Виконує'}: <b>${esc(nameOf(c.by))}</b>${c.pr ? ` · <a href="${esc(c.pr)}" target="_blank" rel="noopener">pull request</a>` : ''}</div>`;
+      let h = '';
+      if (c.st === 'returned') h += `<div class="status-box ret">↩ <b>Викладач повернув на доопрацювання.</b>${c.comment ? `<br>💬 ${esc(c.comment)}` : ''}</div>`;
+      if (c.st === 'review') h += `<div class="status-box pending">⏳ <b>Здано.</b> Чекає, поки головний злиє pull request. ${prChip(c.prInfo)} <a href="${esc(c.pr)}" target="_blank" rel="noopener">відкрити</a> · <button class="linkish" data-act="check">перевірити зараз</button>${c.warn ? `<br>⚠️ ${esc(c.warn)}` : ''}</div>`;
+      if (c.st === 'done') h += `<div class="status-box ok">✅ <b>Зараховано${c.sos ? ' без балів (ви брали 🆘)' : `: +${c.pts} балів`}.</b>${c.comment ? `<br>💬 ${esc(c.comment)}` : ''}</div>`;
+      if (c.st !== 'done') h += `<div class="task-actions"><input class="inp grow-inp" id="pr-url" placeholder="https://github.com/${esc(V.team.repo)}/pull/…" value="${esc(c.pr || '')}"><button class="nav-btn primary" data-act="submit">📤 ${c.st === 'review' ? 'Оновити' : 'Здати pull request'}</button>${c.st !== 'review' ? '<button class="nav-btn ghost" data-act="unbook">Відмовитись</button>' : ''}</div>`;
+      if (c.sos || c.st === 'done') h += `<div class="sos-wrap"><h3>📖 Розвʼязок</h3><div id="sos-content" class="sos-content">${SOS_HTML[t.id] || 'Завантажуємо…'}</div></div>`;
+      else h += `<div class="sos-offer"><div><div class="card-title">🆘 Зовсім не виходить?</div><div class="txt">Можна відкрити готовий розвʼязок. Але тоді <b>бали за це завдання не нарахуються</b>, і викладач це побачить. Спершу — підказки 💡 і питання команді.</div></div><button class="nav-btn sos-btn" data-act="sos">🆘 Показати розвʼязок</button></div>`;
+      return h;
+    }
+    function openTask(id, keep) {
+      const t = TASK[id]; if (!t) return;
+      OPEN = id;
+      $('#mbody').innerHTML = taskBody(t, TEACHER) + `<div id="mact">${TEACHER ? '' : taskActions(t)}</div>`;
+      $('#modal').classList.add('open'); decorate($('#mbody'));
+      if (!keep) $('#mcard').scrollTop = 0;
+      const c = !TEACHER && V.team && V.team.board[id];
+      if (TEACHER || (c && c.by === V.me.id && (c.sos || c.st === 'done'))) loadSos(id);
+      where();
+    }
+    function loadSos(id) {
+      const put = (h) => { const el = $('#sos-content'); if (el && OPEN === id) { el.innerHTML = h; decorate(el); } };
+      if (SOS_HTML[id]) return put(SOS_HTML[id]);
+      (TEACHER ? tapi('/api/admin/sos?task=' + id) : api(`/api/sos?id=${encodeURIComponent(S.id)}&task=${id}`))
+        .then((j) => { SOS_HTML[id] = j.html; put(j.html); }).catch((e) => put(`<div class="txt">⚠️ ${esc(e.message)}</div>`));
+    }
+    function closeModal() { $('#modal').classList.remove('open'); OPEN = null; where(); }
+
+    // ---------- 👑 Головний ----------
+    function orgBody(o) {
+      const t = V.team || {};
+      let b = o.body.replace('__REPO__', esc(t.repo || 'username/advent-calendar'));
+      if (b.includes('__INVITE__')) {
+        const list = V.mates.filter((m) => !m.lead);
+        b = b.replace('__INVITE__', list.length ? `<div class="invite-list">${list.map((m) => `<div class="inv"><span>${esc(m.name)}</span>${m.gh ? `<code>${esc(m.gh)}</code><button class="copy-btn" data-copy="${esc(m.gh)}">Копіювати</button>` : '<span class="warn">ще не вказав GitHub</span>'}<span>${m.accepted ? '✅ прийняв' : '⏳'}</span></div>`).join('')}</div>` : '<div class="txt">У команді поки немає інших учасників.</div>');
+      }
+      return b;
+    }
+    function orgAction(o) {
+      const r = (V.team.org || {})[o.id] || {};
+      if (r.st === 'done') return `<div class="status-box ok">✅ Готово${r.value ? ` · <b>${esc(r.value)}</b>` : ''}${r.auto ? ' · перевірено автоматично' : ''} <button class="linkish" data-act="org-undo" data-org="${o.id}">скинути</button></div>`;
+      let h = r.st === 'returned' ? `<div class="status-box ret">↩ ${esc(r.comment || 'Доробити')}</div>` : '';
+      if (r.st === 'review') return h + '<div class="status-box pending">⏳ Здано — викладач перевіряє.</div>';
+      const needRepo = ['config', 'deploy', 'merge', 'invite', 'release'].includes(o.id) && !V.team.repo;
+      if (needRepo) return h + '<div class="txt">🔒 Спершу — репозиторій (задача 2).</div>';
+      if (o.check === 'self') return h + `<button class="nav-btn primary" data-act="org" data-org="${o.id}">Готово</button>`;
+      if (o.check === 'repo') return h + `<div class="row"><input class="inp grow-inp" id="org-${o.id}" placeholder="https://github.com/username/advent-calendar"><button class="nav-btn primary" data-act="org" data-org="${o.id}">Перевірити</button></div>`;
+      if (o.check === 'site') return h + `<div class="row"><input class="inp grow-inp" id="org-${o.id}" placeholder="https://advent-calendar.onrender.com"><button class="nav-btn primary" data-act="org" data-org="${o.id}">Перевірити</button></div>`;
+      if (o.check === 'merges') return h + `<div class="row">${r.value != null ? `<span class="pill">🔀 злито ${r.value} з 3</span>` : ''}<button class="nav-btn primary" data-act="org" data-org="${o.id}">Перевірити</button></div>`;
+      if (o.check === 'config') return h + `<button class="nav-btn primary" data-act="org" data-org="${o.id}">Перевірити config.js на GitHub</button>`;
+      if (o.check === 'review') return h + `<div class="row"><input class="inp grow-inp" id="org-${o.id}" placeholder="Коментар для викладача (необовʼязково)"><button class="nav-btn primary" data-act="org" data-org="${o.id}">📤 Здати</button></div>`;
+      return h;
+    }
+    function leadTab() {
+      const t = V.team;
+      if (!t) return '<div class="status-box pending">⏳ Спершу вас мають додати до команди.</div>';
+      const lead = V.mates.find((m) => m.lead);
+      const done = ORG.filter((o) => (t.org[o.id] || {}).st === 'done').length;
+      if (!V.me.lead) return `<div class="slide-header"><div><div class="tag-row"><div class="slide-step-tag">Головний · ${done} / ${ORG.length}</div></div><h2 class="slide-title"><span class="orange-slash">/</span>${lead ? '👑 ' + esc(lead.name) : 'Головного ще немає'}</h2></div></div>
+        <div class="txt" style="margin-bottom:14px">Головний налаштовує репозиторій, запрошує вас і публікує сайт. Тут видно, що вже зроблено.</div>
+        <div class="org-mini">${ORG.map((o) => { const st = (t.org[o.id] || {}).st; return `<div class="om ${st === 'done' ? 'done' : ''}">${st === 'done' ? '✅' : st === 'review' ? '⏳' : '⬜'} ${o.icon} ${esc(o.title)}</div>`; }).join('')}</div>`;
+      return `<div class="slide-header"><div><div class="tag-row"><div class="slide-step-tag game">👑 Головний · ${done} / ${ORG.length}</div></div><h2 class="slide-title"><span class="orange-slash">/</span>Задачі головного</h2></div>
+          <div class="txt" style="max-width:520px">Ви — власник репозиторію: створюєте його, запрошуєте команду, зливаєте pull request-и і публікуєте сайт. Плюс берете завдання з дошки, як усі.</div></div>
+        <div class="steps-list">${ORG.map((o, i) => { const st = (t.org[o.id] || {}).st; return `<div class="step-card ${st === 'done' ? 'done' : ''}">
+          <div class="sc-n">${st === 'done' ? '✓' : i + 1}</div><div class="stack"><div class="card-title">${o.icon} ${esc(o.title)} <span class="slide-step-tag pts">⭐ ${o.pts}</span></div>
+          <div class="txt step-body">${orgBody(o)}</div>${orgAction(o)}</div></div>`; }).join('')}</div>`;
+    }
+
+    // ---------- 📖 git ----------
+    function gitTab() {
+      const sec = (title, txt, c) => `<div class="card"><div class="card-kicker">${title}</div>${txt ? `<div class="txt">${txt}</div>` : ''}${c || ''}</div>`;
+      return `<div class="slide-header"><div><div class="tag-row"><div class="slide-step-tag together">Шпаргалка</div></div><h2 class="slide-title"><span class="orange-slash">/</span>Git і GitHub у команді</h2></div></div>
+        <div class="big-idea small">Правило команди: <b>main</b> — завжди робочий. Кожне завдання — у своїй гілці, у <b>main</b> потрапляє лише через pull request.</div>
+        <div class="body cols-2">
+          <div class="stack">
+            ${sec('1 · Перед кожним завданням', 'Беремо свіжий <code>main</code> і створюємо гілку:', code('Термінал', 'git checkout main\ngit pull\ngit checkout -b task/назва', true))}
+            ${sec('2 · Зберегти і надіслати', 'Можна робити кілька commit-ів по ходу роботи:', code('Термінал', 'git status              # що змінилось\ngit add .\ngit commit -m "Що зроблено"\ngit push -u origin task/назва', true))}
+            ${sec('3 · Pull request', 'GitHub → жовта плашка <b>Compare &amp; pull request</b> (або вкладка Pull requests → New) → base: <code>main</code>, compare: ваша гілка → <b>Create pull request</b>. Адресу PR здайте на платформі.')}
+            ${sec('4 · Після злиття', 'Повертаємось у <code>main</code> і забираємо роботу команди:', code('Термінал', 'git checkout main\ngit pull', true))}
+          </div>
+          <div class="stack">
+            ${sec('⚔️ Конфлікт', 'GitHub пише <b>This branch has conflicts</b> — хтось змінив ті самі рядки. Оновіть свою гілку з <code>main</code>:', code('Термінал', 'git checkout task/назва\ngit pull origin main\n# VS Code підсвітить конфлікт: Accept Current / Incoming / Both\n# виправте, збережіть файл, потім:\ngit add .\ngit commit -m "Розвʼязав конфлікт"\ngit push', true))}
+            ${sec('🧯 Часті помилки', '', `<ul class="clean">
+              <li><code>Permission denied</code> або <code>403</code> при push — ви не прийняли запрошення в репозиторій</li>
+              <li><code>rejected … fetch first</code> — у GitHub є новіші зміни: <code>git pull</code>, потім <code>git push</code></li>
+              <li><code>not a git repository</code> — термінал не в папці проєкту: <code>cd advent-calendar</code></li>
+              <li>Змінили не ту гілку — <code>git stash</code>, <code>git checkout task/назва</code>, <code>git stash pop</code></li>
+              <li>Забули гілку і закомітили в <code>main</code> — не пуште! Спитайте головного або викладача</li></ul>`)}
+            ${sec('🖱 Без термінала', 'У VS Code ліворуч <b>Source Control</b> (Ctrl+Shift+G): ✓ Commit, ↑ Sync. Гілка — внизу ліворуч у рядку стану.')}
+          </div>
+        </div>`;
+    }
+
+    // ---------- дії ----------
+    const busy = (b, on) => { if (!b) return; b.disabled = on; if (on) { b.dataset.t = b.innerHTML; b.innerHTML = '<span class="spinner"></span>'; } else if (b.dataset.t) b.innerHTML = b.dataset.t; };
+    async function run(b, fn, ok) { busy(b, true); try { await fn(); if (ok) toast(ok); } catch (e) { toast('⚠️ ' + e.message); } finally { busy(b, false); } }
+    document.addEventListener('click', async (e) => {
+      const x = e.target;
+      const cb = x.closest('.copy-btn');
+      if (cb) { const text = cb.dataset.copy || cb.closest('.code-win').querySelector('pre.code').dataset.raw; const ok = await copyText(cb.closest('.code-win') && cb.closest('.code-win').dataset.term ? text.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).join('\n') : text); cb.textContent = ok ? 'Скопійовано ✓' : 'Не вдалося'; setTimeout(() => (cb.textContent = 'Копіювати'), 1500); return; }
+      if (x.closest('[data-close]') || x.id === 'modal') return closeModal();
+      const hint = x.closest('.hint'); if (hint) { hint.classList.add('open'); return; }
+      if (TEACHER) { const tl = x.closest('[data-tl]'); if (tl) { tShow(tl.dataset.tl); } return; }
+      const tab = x.closest('[data-tab]'); if (tab) { TAB = tab.dataset.tab; S.tab = TAB; save(); render(); window.scrollTo({ top: 0 }); return; }
+      const card = x.closest('[data-task]'); if (card) return openTask(card.dataset.task);
+      const st = x.closest('.step'); if (st && !x.closest('a')) { st.classList.toggle('done'); return; }
+      const a = x.closest('[data-act]'); if (!a) return;
+      const k = a.dataset.act;
+      if (k === 'gh') return run(a, () => act('/api/gh', { username: $('#gh-user').value }), '🐙 GitHub знайдено!');
+      if (k === 'gh-edit') { V.me.steps.gh = null; return render(); }
+      if (k === 'step') return run(a, () => act('/api/step', { step: a.dataset.step }));
+      if (k === 'unstep') return run(a, () => act('/api/step', { step: a.dataset.step, undo: true }));
+      if (k === 'me-pr') return run(a, async () => { const j = await act('/api/me-pr', { url: $('#pr-me').value }); toast(j.merged ? '✅ Уже злито — зараховано!' : '📤 Здано! Чекаємо злиття'); });
+      if (k === 'check') return run(a, () => act('/api/check', {}), '🔄 Перевірено');
+      if (k === 'book') return run(a, () => act('/api/book', { task: OPEN }), '✋ Завдання ваше! Почніть з git-команд нижче');
+      if (k === 'unbook') { if (!a.dataset.armed) { a.dataset.armed = 1; a.textContent = 'Точно відмовитись?'; return; } return run(a, async () => { await act('/api/unbook', { task: OPEN }); closeModal(); }, 'Завдання знову вільне'); }
+      if (k === 'submit') return run(a, async () => { const j = await act('/api/submit', { task: OPEN, url: $('#pr-url').value }); toast(j.merged ? '✅ Уже злито — зараховано!' : '📤 Здано! Тепер головний перевірить і зіллє'); if (j.warn) toast('⚠️ ' + j.warn); });
+      if (k === 'sos') { if (!a.dataset.armed) { a.dataset.armed = 1; a.classList.add('armed'); a.textContent = 'Так, показати — 0 балів за завдання'; return; } return run(a, () => act('/api/sos', { task: OPEN }), '📖 Розвʼязок відкрито'); }
+      if (k === 'org') { const inp = $('#org-' + a.dataset.org); return run(a, () => act('/api/org', { org: a.dataset.org, value: inp ? inp.value : '' }), '✅ Зараховано!'); }
+      if (k === 'org-undo') return run(a, () => act('/api/org', { org: a.dataset.org, undo: true }));
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    $('#tb-who').addEventListener('click', () => { if (TEACHER) return tToggle(); renderStart(); });
+
+    // ---------- режим фокусу ----------
+    let FOCUS_WAS = false, lastAway = null;
+    const locked = () => document.body.classList.contains('focus-lock');
+    function applyFocus() {
+      if (TEACHER) return;
+      const f = (META && META.focus) || {}; const on = !!f.on && !!V;
+      document.body.classList.toggle('focus-lock', on);
+      if (on) { $('#focus-msg').textContent = f.msg || ''; $('#focus-msg').hidden = !f.msg; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+      else if (FOCUS_WAS) toast('✅ Можна працювати!');
+      FOCUS_WAS = on; attn();
+    }
+    function attn() {
+      if (TEACHER || !V) return;
+      const away = locked() && (document.hidden || !document.hasFocus());
+      if (away === lastAway) return; lastAway = away;
+      api('/api/attn', { id: S.id, away }).catch(() => { lastAway = null; });
+    }
+    document.addEventListener('visibilitychange', attn); window.addEventListener('blur', attn); window.addEventListener('focus', attn);
+    ['keydown', 'paste', 'copy', 'contextmenu'].forEach((ev) => document.addEventListener(ev, (e) => { if (locked()) { e.preventDefault(); e.stopPropagation(); } }, true));
+
+    // ---------- 📋 /tasks для викладача ----------
+    let TPIN = '', THIDE = false, TCUR = TASKS[0].id;
+    async function tapi(path) { const r = await fetch(path, { headers: { 'X-Admin-Pin': TPIN }, cache: 'no-store' }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Помилка'), { code: r.status }); return j; }
+    function tLogin(msg) {
+      $('#topbar').style.display = 'none';
+      app.innerHTML = `<section class="screen"><div class="join" style="margin:10vh auto 0"><h2 class="slide-title"><span class="orange-slash">/</span>Усі завдання проєкту</h2>
+        <label class="lbl" for="tpin">PIN адміна</label><input class="inp" id="tpin" type="password" style="letter-spacing:.3em;text-align:center">
+        <div class="form-msg">${esc(msg || '')}</div><button class="nav-btn primary big" id="tgo">Відкрити →</button></div></section>`;
+      const go = async () => { TPIN = $('#tpin').value.trim(); try { await tapi('/api/admin/state'); localStorage.setItem('creator-admin-pin', TPIN); tStart(); } catch (e) { tLogin(e.code === 401 ? 'Невірний PIN' : 'Немає звʼязку'); } };
+      $('#tgo').onclick = go; $('#tpin').addEventListener('keydown', (e) => e.key === 'Enter' && go());
+    }
+    function tStart() {
+      $('#topbar').style.display = ''; $('#tb-score').style.display = 'none'; $('#tb-team').textContent = '📋 Усі завдання';
+      $('#tb-net').innerHTML = '<i>👩‍🏫</i><span>Режим викладача</span>';
+      const m = /#(.+)$/.exec(location.hash); if (m && (TASK[m[1]] || m[1] === 'org' || m[1] === 'steps')) TCUR = m[1];
+      tToggle(false);
+    }
+    function tToggle(flip = true) { if (flip) THIDE = !THIDE; document.body.classList.toggle('t-hide', THIDE); $('#tb-who').textContent = THIDE ? '🙈 Розвʼязки сховано' : '👁 Розвʼязки видно'; tShow(TCUR); }
+    function tShow(id) {
+      TCUR = id; history.replaceState(null, '', '#' + id); OPEN = TASK[id] ? id : null;
+      app.innerHTML = `<section class="screen t-layout"><aside class="t-nav">
+        <div class="t-h">Підготовка</div><button class="${id === 'steps' ? 'on' : ''}" data-tl="steps"><span class="ic">🚀</span><span>Кроки учасника</span><span></span></button>
+        <button class="${id === 'org' ? 'on' : ''}" data-tl="org"><span class="ic">👑</span><span>Задачі головного</span><span></span></button>
+        <div class="t-h">Дошка · ${TASKS.length}</div>${TASKS.map((t) => `<button class="${t.id === id ? 'on' : ''}" data-tl="${t.id}"><span class="ic">${t.icon}</span><span>${esc(t.title)}</span><span class="cnt">${t.pts}</span></button>`).join('')}
+        <div class="t-foot">A — сховати розвʼязки<br><a href="/admin" target="_blank" rel="noopener">Панель адміна →</a></div></aside>
+        <div id="tmain"></div></section>`;
+      const box = $('#tmain');
+      if (id === 'steps') box.innerHTML = `<h2 class="slide-title"><span class="orange-slash">/</span>🚀 Кроки кожного учасника</h2>${STEPS.map((s) => `<div class="card t-block"><div class="card-title">${s.icon} ${esc(s.title)} ${s.pts ? `· ⭐ ${s.pts}` : ''}${s.lead ? '' : ' · <small>крім головного</small>'}</div><div class="txt step-body">${s.body.replace('__CLONE__', code('Термінал', 'git clone https://github.com/…/advent-calendar.git\ncd advent-calendar\nnpm install\nnpm run dev', true)).replace('__ME_BRANCH__', code('Термінал', 'git checkout -b task/me-username', true)).replace('__ME_PUSH__', code('Термінал', 'git add .\ngit commit -m "Додав(ла) себе в команду 👋"\ngit push -u origin task/me-username', true)).replace('__GH__', 'username')}</div></div>`).join('')}`;
+      else if (id === 'org') box.innerHTML = `<h2 class="slide-title"><span class="orange-slash">/</span>👑 Задачі головного</h2>${ORG.map((o) => `<div class="card t-block"><div class="card-title">${o.icon} ${esc(o.title)} · ⭐ ${o.pts} · <small>${{ self: 'учень підтверджує сам', repo: 'автоперевірка репозиторію', config: 'автоперевірка config.js', site: 'автоперевірка сайту', merges: 'автоперевірка: 3 злиті PR', review: 'перевіряє викладач' }[o.check]}</small></div><div class="txt step-body">${o.body.replace('__REPO__', 'username/advent-calendar').replace('__INVITE__', '<div class="txt"><i>Тут головний бачить список username-ів команди з кнопками «Копіювати».</i></div>')}</div></div>`).join('')}`;
+      else { const t = TASK[id]; box.innerHTML = `<div class="card">${taskBody(t, !THIDE)}<div class="sos-wrap"><h3>📖 Розвʼязок (учень бачить після 🆘 або зарахування)</h3><div id="sos-content" class="sos-content t-sos">Завантажуємо…</div></div></div>`; loadSos(id); }
+      decorate(box); window.scrollTo({ top: 0 });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (!TEACHER || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
+      const list = ['steps', 'org', ...TASKS.map((t) => t.id)]; const i = list.indexOf(TCUR);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { if (i < list.length - 1) tShow(list[i + 1]); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { if (i > 0) tShow(list[i - 1]); }
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') tToggle();
+    });
+
+    // ---------- дрібниці і запуск ----------
+    function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200); }
+    async function copyText(text) { try { await navigator.clipboard.writeText(text); return true; } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; } }
+    (async function init() {
+      if (TEACHER) {
+        document.title = 'Усі завдання — Адвент-календар | Creator IT Academy';
+        TPIN = localStorage.getItem('creator-admin-pin') || '';
+        if (!TPIN) return tLogin('');
+        try { await tapi('/api/admin/state'); tStart(); } catch (e) { tLogin(e.code === 401 ? 'Невірний PIN' : 'Немає звʼязку з сервером'); }
+        return;
+      }
+      try { META = await api('/api/ping'); setNet(true); } catch (e) { setNet(false); }
+      listen();
+      if (S.first && S.last) {
+        try { V = await api('/api/me?id=' + encodeURIComponent(S.id)); }
+        catch (e) { try { V = await api('/api/hello', { id: S.id, first: S.first, last: S.last }); } catch (_) {} }
+      }
+      if (V) { head(); render(); } else renderStart();
+      applyFocus();
+    })();
+    setInterval(() => { if (!TEACHER && V) { lastPos = ''; where(); } }, 45000);
+  })();
+  </script>
+</body>
+</html>

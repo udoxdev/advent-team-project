@@ -1,0 +1,122 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Вхід і профіль». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/login/AuthContext.jsx"><pre class="code">// 🔐 Хто увійшов — як в уроці 8, але сервер — DummyJSON
+import { createContext, useContext, useEffect, useState } from 'react'
+
+const AuthContext = createContext(null)
+const KEY = 'advent-token'
+
+export function AuthProvider({ children }) {
+  const [token, setToken] = useState(() =&gt; localStorage.getItem(KEY))
+  const [user, setUser] = useState(null)
+  const [checking, setChecking] = useState(Boolean(token))
+
+  useEffect(() =&gt; {
+    if (!token) return
+    let ignore = false
+    fetch('https://dummyjson.com/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) =&gt; (r.ok ? r.json() : Promise.reject()))
+      .then((me) =&gt; !ignore &amp;&amp; setUser(me))
+      .catch(() =&gt; !ignore &amp;&amp; logout())
+      .finally(() =&gt; !ignore &amp;&amp; setChecking(false))
+    return () =&gt; {
+      ignore = true
+    }
+  }, [token])
+
+  async function login(username, password) {
+    const r = await fetch('https://dummyjson.com/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    })
+    const data = await r.json()
+    if (!r.ok) throw new Error(data.message || 'Невірний логін або пароль')
+    localStorage.setItem(KEY, data.accessToken)
+    setUser(data)
+    setToken(data.accessToken)
+  }
+
+  function logout() {
+    localStorage.removeItem(KEY)
+    setToken(null)
+    setUser(null)
+    setChecking(false)
+  }
+
+  return &lt;AuthContext value={{ user, token, checking, login, logout }}&gt;{children}&lt;/AuthContext&gt;
+}
+
+export const useAuth = () =&gt; useContext(AuthContext)</pre></div><div class="code-win" data-file="src/features/login/LoginPage.jsx"><pre class="code">import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { useAuth } from './AuthContext'
+import './login.css'
+
+export default function LoginPage() {
+  const [form, setForm] = useState({ username: 'emilys', password: 'emilyspass' })
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  async function submit(e) {
+    e.preventDefault()
+    setSending(true)
+    setError('')
+    try {
+      await login(form.username, form.password)
+      navigate(location.state?.from || '/profile', { replace: true })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    &lt;form className="card day-page" onSubmit={submit}&gt;
+      &lt;h1&gt;🔐 Вхід&lt;/h1&gt;
+      &lt;p className="muted"&gt;Тестовий акаунт DummyJSON: emilys / emilyspass&lt;/p&gt;
+      &lt;input placeholder="Логін" value={form.username} onChange={(e) =&gt; setForm({ ...form, username: e.target.value })} /&gt;
+      &lt;input type="password" placeholder="Пароль" value={form.password} onChange={(e) =&gt; setForm({ ...form, password: e.target.value })} /&gt;
+      {error &amp;&amp; &lt;p className="error"&gt;{error}&lt;/p&gt;}
+      &lt;button className="btn" disabled={sending}&gt;{sending ? 'Входимо…' : 'Увійти'}&lt;/button&gt;
+    &lt;/form&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/login/ProfilePage.jsx"><pre class="code">import { useNavigate } from 'react-router'
+import { useAuth } from './AuthContext'
+
+export default function ProfilePage() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  return (
+    &lt;section className="card day-page center"&gt;
+      {user.image &amp;&amp; &lt;img src={user.image} alt="" width="96" height="96" style={{ borderRadius: "50%" }} /&gt;}
+      &lt;h1&gt;{user.firstName} {user.lastName}&lt;/h1&gt;
+      &lt;p className="muted"&gt;@{user.username} · {user.email}&lt;/p&gt;
+      &lt;button className="btn ghost" onClick={() =&gt; { logout(); navigate('/login') }}&gt;Вийти&lt;/button&gt;
+    &lt;/section&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/login/ProtectedRoute.jsx"><pre class="code">import { Navigate, useLocation } from 'react-router'
+import { useAuth } from './AuthContext'
+
+export default function ProtectedRoute({ children }) {
+  const { user, checking } = useAuth()
+  const location = useLocation()
+  if (checking) return &lt;p className="muted center"&gt;Перевіряємо вхід…&lt;/p&gt;
+  if (!user) return &lt;Navigate to="/login" replace state={{ from: location.pathname }} /&gt;
+  return children
+}</pre></div><div class="code-win" data-file="src/features/login/UserBadge.jsx"><pre class="code">import { Link } from 'react-router'
+import { useAuth } from './AuthContext'
+
+export default function UserBadge() {
+  const { user } = useAuth()
+  return user ? &lt;Link to="/profile"&gt;👤 {user.firstName}&lt;/Link&gt; : &lt;Link to="/login"&gt;Увійти&lt;/Link&gt;
+}</pre></div><div class="code-win" data-file="src/features/login/login.css"><pre class="code">.error { color: #fca5a5; margin: 0; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [login]"><pre class="code">src/App.jsx:14 — // ✏️ [login] import LoginPage from './features/login/LoginPage'
+src/App.jsx:15 — // ✏️ [login] import ProfilePage from './features/login/ProfilePage'
+src/App.jsx:16 — // ✏️ [login] import ProtectedRoute from './features/login/ProtectedRoute'
+src/App.jsx:37 — {/* ✏️ [login] &lt;Route path="/login" element={&lt;LoginPage /&gt;} /&gt; */}
+src/App.jsx:38 — {/* ✏️ [login] &lt;Route path="/profile" element={&lt;ProtectedRoute&gt;&lt;ProfilePage /&gt;&lt;/ProtectedRoute&gt;} /&gt; */}
+src/components/Header.jsx:7 — // ✏️ [login] import UserBadge from '../features/login/UserBadge'
+src/components/Header.jsx:27 — {/* ✏️ [login] &lt;UserBadge /&gt; */}
+src/main.jsx:10 — // ✏️ [login] import { AuthProvider } from './features/login/AuthContext'
+src/main.jsx:16 — // ✏️ [login] app = &lt;AuthProvider&gt;{app}&lt;/AuthProvider&gt;</pre></div>

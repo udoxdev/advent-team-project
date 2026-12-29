@@ -1,0 +1,39 @@
+{
+  "students": {
+    "s-ytshh4qz8mwwse": {
+      "id": "s-ytshh4qz8mwwse",
+      "firstSeen": 1798544431137,
+      "team": "t1",
+      "gh": "",
+      "steps": {},
+      "bonus": 0,
+      "log": [],
+      "first": "qwe",
+      "last": "wqe",
+      "name": "qwe wqe",
+      "lastSeen": 1798544626603,
+      "pos": {
+        "tab": "start",
+        "task": "",
+        "t": 1798544626603
+      }
+    }
+  },
+  "teams": {
+    "t1": {
+      "id": "t1",
+      "name": "Команда 1",
+      "lead": "s-ytshh4qz8mwwse",
+      "repo": "",
+      "site": "",
+      "board": {},
+      "org": {},
+      "created": 1798544445392
+    }
+  },
+  "focus": {
+    "on": false,
+    "msg": "",
+    "t": 0
+  }
+}

@@ -1,0 +1,31 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Фільтр за типом віконця». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/filter/TypeFilter.jsx"><pre class="code">// 🏷 Кнопки-фільтри за типом віконця
+import './filter.css'
+const TYPES = [
+  ['all', '🎄 Усі'],
+  ['quote', '💬 Цитати'],
+  ['recipe', '🍪 Рецепти'],
+  ['tip', '💡 Поради'],
+  ['game', '🎮 Ігри'],
+  ['story', '📖 Історії']
+]
+
+export default function TypeFilter({ value, onChange }) {
+  return (
+    &lt;div className="type-filter"&gt;
+      {TYPES.map(([type, label]) =&gt; (
+        &lt;button
+          key={type}
+          className={'btn ' + (value === type ? '' : 'ghost')}
+          onClick={() =&gt; onChange(type)}
+        &gt;
+          {label}
+        &lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/filter/filter.css"><pre class="code">.type-filter { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.type-filter .btn { padding: 7px 14px; font-size: 14px; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [filter]"><pre class="code">src/pages/CalendarPage.jsx:10 — // ✏️ [filter] import { useState } from 'react'
+src/pages/CalendarPage.jsx:11 — // ✏️ [filter] import TypeFilter from '../features/filter/TypeFilter'
+src/pages/CalendarPage.jsx:19 — // ✏️ [filter] const [type, setType] = useState('all')
+src/pages/CalendarPage.jsx:20 — // ✏️ [filter] if (type !== 'all') shown = shown.filter((d) =&gt; d.type === type)
+src/pages/CalendarPage.jsx:37 — {/* ✏️ [filter] &lt;TypeFilter value={type} onChange={setType} /&gt; */}</pre></div>

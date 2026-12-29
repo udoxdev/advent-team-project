@@ -1,0 +1,7 @@
+{
+  "name": "Імʼя Прізвище",
+  "github": "octocat",
+  "emoji": "🦊",
+  "role": "Учасник",
+  "about": "Кожен створює свій файл: src/data/team/<ваш-github>.json"
+}

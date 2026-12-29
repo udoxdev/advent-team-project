@@ -1,0 +1,40 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Сніг на сторінці». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/snow/Snow.jsx"><pre class="code">// ❄️ Сніг на сторінці + кнопка, щоб його вимкнути
+import { useState } from 'react'
+import './snow.css'
+
+// 40 сніжинок з випадковим місцем, розміром і швидкістю — рахуємо один раз
+const FLAKES = Array.from({ length: 40 }, (_, i) =&gt; ({
+  id: i,
+  left: Math.random() * 100,
+  size: 8 + Math.random() * 14,
+  duration: 6 + Math.random() * 8,
+  delay: -Math.random() * 10
+}))
+
+export default function Snow() {
+  const [on, setOn] = useState(true)
+
+  return (
+    &lt;&gt;
+      {on &amp;&amp; (
+        &lt;div className="snow" aria-hidden="true"&gt;
+          {FLAKES.map((f) =&gt; (
+            &lt;span
+              key={f.id}
+              style={{ left: f.left + '%', fontSize: f.size, animationDuration: f.duration + 's', animationDelay: f.delay + 's' }}
+            &gt;
+              ❄
+            &lt;/span&gt;
+          ))}
+        &lt;/div&gt;
+      )}
+      &lt;button className="snow-toggle" onClick={() =&gt; setOn(!on)} title="Сніг"&gt;
+        {on ? '❄️ Сніг: так' : '☀️ Сніг: ні'}
+      &lt;/button&gt;
+    &lt;/&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/snow/snow.css"><pre class="code">.snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.snow span { position: absolute; top: -30px; color: #fff; opacity: .8; animation: fall linear infinite; }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+.snow-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 6; background: #13203a; color: #fff; border: 1px solid #24365c; border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [snow]"><pre class="code">src/App.jsx:8 — // ✏️ [snow] import Snow from './features/snow/Snow'
+src/App.jsx:25 — {/* ✏️ [snow] &lt;Snow /&gt; */}</pre></div>

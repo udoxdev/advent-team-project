@@ -1,0 +1,25 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Сторінка 404 і сусідні віконця». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/nav404/DayNav.jsx"><pre class="code">import { Link } from 'react-router'
+import './nav.css'
+
+export default function DayNav({ id, total }) {
+  return (
+    &lt;div className="day-nav"&gt;
+      {id &gt; 1 ? &lt;Link className="btn ghost" to={`/day/${id - 1}`}&gt;← Віконце {id - 1}&lt;/Link&gt; : &lt;span /&gt;}
+      {id &lt; total &amp;&amp; &lt;Link className="btn ghost" to={`/day/${id + 1}`}&gt;Віконце {id + 1} →&lt;/Link&gt;}
+    &lt;/div&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/nav404/NotFound.jsx"><pre class="code">import { Link } from 'react-router'
+
+export default function NotFound() {
+  return (
+    &lt;section className="card center day-page"&gt;
+      &lt;div className="big-emoji"&gt;🦌&lt;/div&gt;
+      &lt;h1&gt;404 — олень заблукав&lt;/h1&gt;
+      &lt;p className="muted"&gt;Такої сторінки немає. Повернімося до календаря?&lt;/p&gt;
+      &lt;Link to="/" className="btn"&gt;До календаря&lt;/Link&gt;
+    &lt;/section&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/nav404/nav.css"><pre class="code">.day-nav { display: flex; justify-content: space-between; gap: 10px; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [nav404]"><pre class="code">src/App.jsx:18 — // ✏️ [nav404] import NotFound from './features/nav404/NotFound'
+src/App.jsx:40 — {/* ✏️ [nav404] &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt; */}
+src/pages/DayPage.jsx:16 — // ✏️ [nav404] import DayNav from '../features/nav404/DayNav'
+src/pages/DayPage.jsx:65 — {/* ✏️ [nav404] &lt;DayNav id={day.id} total={days.length} /&gt; */}</pre></div>

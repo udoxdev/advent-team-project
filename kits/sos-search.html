@@ -1,0 +1,29 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Пошук з debounce». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/search/SearchBox.jsx"><pre class="code">import './search.css'
+export default function SearchBox({ value, onChange }) {
+  return (
+    &lt;input
+      className="search"
+      type="search"
+      placeholder="🔍 Пошук віконця…"
+      value={value}
+      onChange={(e) =&gt; onChange(e.target.value)}
+    /&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/search/search.css"><pre class="code">.search { min-width: 260px; }</pre></div><div class="code-win" data-file="src/features/search/useSearch.js"><pre class="code">// 🔍 Пошук з затримкою (debounce): фільтруємо, коли користувач перестав друкувати
+import { useEffect, useState } from 'react'
+
+export function useSearch(delay = 300) {
+  const [query, setQuery] = useState('')
+  const [debounced, setDebounced] = useState('')
+
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setDebounced(query.trim()), delay)
+    return () =&gt; clearTimeout(t)
+  }, [query, delay])
+
+  return { query, setQuery, debounced }
+}</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [search]"><pre class="code">src/pages/CalendarPage.jsx:13 — // ✏️ [search] import SearchBox from '../features/search/SearchBox'
+src/pages/CalendarPage.jsx:14 — // ✏️ [search] import { useSearch } from '../features/search/useSearch'
+src/pages/CalendarPage.jsx:22 — // ✏️ [search] const { query, setQuery, debounced } = useSearch()
+src/pages/CalendarPage.jsx:23 — // ✏️ [search] if (debounced) shown = shown.filter((d) =&gt; (d.title + ' ' + d.text).toLowerCase().includes(debounced.toLowerCase()))
+src/pages/CalendarPage.jsx:39 — {/* ✏️ [search] &lt;SearchBox value={query} onChange={setQuery} /&gt; */}</pre></div>

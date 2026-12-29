@@ -1,0 +1,31 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Погода в місті команди». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/weather/Weather.jsx"><pre class="code">// 🌤 Погода в місті команди з Open-Meteo (без ключа)
+import { useEffect, useState } from 'react'
+import { config } from '../../config'
+import './weather.css'
+
+const ICON = (code) =&gt; (code === 0 ? '☀️' : code &lt;= 3 ? '⛅' : code &lt;= 48 ? '🌫' : code &lt;= 67 ? '🌧' : code &lt;= 77 ? '❄️' : code &lt;= 82 ? '🌦' : '⛈')
+
+export default function Weather() {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() =&gt; {
+    let ignore = false
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${config.LAT}&amp;longitude=${config.LON}&amp;current=temperature_2m,weather_code`)
+      .then((r) =&gt; r.json())
+      .then((j) =&gt; !ignore &amp;&amp; setData(j.current))
+      .catch(() =&gt; !ignore &amp;&amp; setError(true))
+    return () =&gt; {
+      ignore = true
+    }
+  }, [])
+
+  if (error) return null
+  if (!data) return &lt;span className="weather muted"&gt;…&lt;/span&gt;
+  return (
+    &lt;span className="weather" title={config.CITY}&gt;
+      {ICON(data.weather_code)} {Math.round(data.temperature_2m)}° {config.CITY}
+    &lt;/span&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/weather/weather.css"><pre class="code">.weather { font-weight: 700; white-space: nowrap; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [weather]"><pre class="code">src/components/Header.jsx:5 — // ✏️ [weather] import Weather from '../features/weather/Weather'
+src/components/Header.jsx:25 — {/* ✏️ [weather] &lt;Weather /&gt; */}</pre></div>

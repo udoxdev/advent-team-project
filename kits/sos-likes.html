@@ -1,0 +1,43 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Лайки з useOptimistic». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/likes/LikeButton.jsx"><pre class="code">// ❤️ Лайк віконця з useOptimistic: серце змінюється одразу, запит іде у фоні
+import { useOptimistic, useState, startTransition } from 'react'
+import './likes.css'
+
+const KEY = 'advent-likes'
+const readLikes = () =&gt; JSON.parse(localStorage.getItem(KEY) || '{}')
+
+export default function LikeButton({ id }) {
+  const [liked, setLiked] = useState(() =&gt; Boolean(readLikes()[id]))
+  const [optimistic, setOptimistic] = useOptimistic(liked)
+  const [error, setError] = useState('')
+
+  function toggle() {
+    const next = !optimistic
+    setError('')
+    startTransition(async () =&gt; {
+      setOptimistic(next) // одразу на екрані
+      try {
+        // DummyJSON лише імітує збереження — нам важливо, що запит пройшов
+        const r = await fetch('https://dummyjson.com/posts/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `like day ${id}`, userId: 1 })
+        })
+        if (!r.ok) throw new Error()
+        const all = readLikes()
+        all[id] = next
+        localStorage.setItem(KEY, JSON.stringify(all))
+        setLiked(next)
+      } catch {
+        setError('Не вдалося — спробуйте ще') // optimistic сам повернеться до liked
+      }
+    })
+  }
+
+  return (
+    &lt;&gt;
+      &lt;button className="btn ghost" onClick={toggle}&gt;{optimistic ? '❤️ Подобається' : '🤍 Подобається?'}&lt;/button&gt;
+      {error &amp;&amp; &lt;small className="error"&gt;{error}&lt;/small&gt;}
+    &lt;/&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/likes/likes.css"><pre class="code">.error { color: #fca5a5; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [likes]"><pre class="code">src/pages/DayPage.jsx:14 — // ✏️ [likes] import LikeButton from '../features/likes/LikeButton'
+src/pages/DayPage.jsx:60 — {/* ✏️ [likes] &lt;LikeButton id={day.id} /&gt; */}</pre></div>

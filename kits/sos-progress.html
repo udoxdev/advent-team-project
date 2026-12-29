@@ -1,0 +1,45 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Прогрес відкритих віконець». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/progress/ProgressBar.jsx"><pre class="code">import { useProgress } from './useProgress'
+import './progress.css'
+
+export default function ProgressBar({ total }) {
+  const { seen } = useProgress()
+  const percent = Math.round((seen.length / total) * 100)
+  return (
+    &lt;div className="progress" title={`${percent}%`}&gt;
+      &lt;div className="progress-line"&gt;&lt;i style={{ width: percent + '%' }} /&gt;&lt;/div&gt;
+      &lt;span&gt;Відкрито {seen.length} з {total}&lt;/span&gt;
+    &lt;/div&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/progress/progress.css"><pre class="code">.progress { display: flex; align-items: center; gap: 10px; color: #94a3b8; font-weight: 600; }
+.progress-line { width: 220px; height: 10px; border-radius: 6px; background: #24365c; overflow: hidden; }
+.progress-line i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #fbbf24); }</pre></div><div class="code-win" data-file="src/features/progress/useProgress.js"><pre class="code">// ✅ Які віконця вже відкривали — зберігаємо в localStorage
+import { useEffect, useState } from 'react'
+
+const KEY = 'advent-seen'
+const read = () =&gt; {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || []
+  } catch {
+    return []
+  }
+}
+
+export function useProgress() {
+  const [seen] = useState(read)
+  return { seen, isSeen: (id) =&gt; seen.includes(id) }
+}
+
+// викликаємо на сторінці дня: позначає віконце як відкрите
+export function useMarkSeen(id) {
+  useEffect(() =&gt; {
+    if (id == null) return
+    const seen = read()
+    if (!seen.includes(id)) localStorage.setItem(KEY, JSON.stringify([...seen, id]))
+  }, [id])
+}</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [progress]"><pre class="code">src/components/DayCard.jsx:5 — // ✏️ [progress] import { useProgress } from '../features/progress/useProgress'
+src/components/DayCard.jsx:10 — // ✏️ [progress] const { isSeen } = useProgress()
+src/components/DayCard.jsx:28 — {/* ✏️ [progress] {isSeen(day.id) &amp;&amp; &lt;span className="seen" title="Уже відкривали"&gt;✅&lt;/span&gt;} */}
+src/pages/CalendarPage.jsx:8 — // ✏️ [progress] import ProgressBar from '../features/progress/ProgressBar'
+src/pages/CalendarPage.jsx:33 — {/* ✏️ [progress] &lt;ProgressBar total={days.length} /&gt; */}
+src/pages/DayPage.jsx:6 — // ✏️ [progress] import { useMarkSeen } from '../features/progress/useProgress'
+src/pages/DayPage.jsx:22 — // ✏️ [progress] useMarkSeen(day &amp;&amp; isOpen(day.id) ? day.id : null)</pre></div>

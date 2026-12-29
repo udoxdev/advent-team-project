@@ -1,0 +1,4 @@
+.activity { margin-top: 24px; }
+.commit { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #0b1426; text-decoration: none; color: #f1f5f9; }
+.commit:hover { outline: 1px solid #fbbf24; }
+.error { color: #fca5a5; margin: 0; }

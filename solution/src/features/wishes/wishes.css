@@ -1,0 +1,7 @@
+.wishes form { max-width: 560px; margin: 0 auto 20px; }
+.error { color: #fca5a5; margin: 0; }
+.emoji-pick { display: flex; gap: 6px; }
+.emoji-pick button { font-size: 22px; background: #0b1426; border: 1.5px solid #24365c; border-radius: 10px; padding: 4px 8px; cursor: pointer; }
+.emoji-pick button.on { border-color: #fbbf24; }
+.wish-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.wish p { margin: 0; }

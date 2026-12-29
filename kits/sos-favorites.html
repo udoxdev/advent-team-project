@@ -1,0 +1,57 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Обране». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/favorites/FavoritesContext.jsx"><pre class="code">// ⭐ Обрані віконця — спільно для всього застосунку
+import { createContext, useContext, useEffect, useState } from 'react'
+
+const FavoritesContext = createContext(null)
+const KEY = 'advent-favorites'
+
+export function FavoritesProvider({ children }) {
+  const [ids, setIds] = useState(() =&gt; {
+    try {
+      return JSON.parse(localStorage.getItem(KEY)) || []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() =&gt; {
+    localStorage.setItem(KEY, JSON.stringify(ids))
+  }, [ids])
+
+  function toggle(id) {
+    setIds((old) =&gt; (old.includes(id) ? old.filter((x) =&gt; x !== id) : [...old, id]))
+  }
+
+  return &lt;FavoritesContext value={{ ids, toggle, has: (id) =&gt; ids.includes(id) }}&gt;{children}&lt;/FavoritesContext&gt;
+}
+
+export const useFavorites = () =&gt; useContext(FavoritesContext)</pre></div><div class="code-win" data-file="src/features/favorites/FavoritesPage.jsx"><pre class="code">import days from '../../data/days.json'
+import DayCard from '../../components/DayCard'
+import { useFavorites } from './FavoritesContext'
+
+export default function FavoritesPage() {
+  const { ids } = useFavorites()
+  const list = days.filter((d) =&gt; ids.includes(d.id))
+  return (
+    &lt;section&gt;
+      &lt;div className="hero"&gt;&lt;h1&gt;⭐ Обране&lt;/h1&gt;&lt;/div&gt;
+      {list.length === 0 ? &lt;p className="muted center"&gt;Поки порожньо — натисніть ☆ на сторінці віконця&lt;/p&gt; : (
+        &lt;div className="grid"&gt;{list.map((d) =&gt; &lt;DayCard key={d.id} day={d} /&gt;)}&lt;/div&gt;
+      )}
+    &lt;/section&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/favorites/StarButton.jsx"><pre class="code">import { useFavorites } from './FavoritesContext'
+
+export default function StarButton({ id }) {
+  const { has, toggle } = useFavorites()
+  return (
+    &lt;button className="btn ghost" onClick={() =&gt; toggle(id)}&gt;
+      {has(id) ? '⭐ В обраному' : '☆ В обране'}
+    &lt;/button&gt;
+  )
+}</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [favorites]"><pre class="code">src/App.jsx:10 — // ✏️ [favorites] import FavoritesPage from './features/favorites/FavoritesPage'
+src/App.jsx:33 — {/* ✏️ [favorites] &lt;Route path="/favorites" element={&lt;FavoritesPage /&gt;} /&gt; */}
+src/components/Header.jsx:18 — {/* ✏️ [favorites] &lt;NavLink to="/favorites"&gt;⭐ Обране&lt;/NavLink&gt; */}
+src/main.jsx:8 — // ✏️ [favorites] import { FavoritesProvider } from './features/favorites/FavoritesContext'
+src/main.jsx:14 — // ✏️ [favorites] app = &lt;FavoritesProvider&gt;{app}&lt;/FavoritesProvider&gt;
+src/pages/DayPage.jsx:8 — // ✏️ [favorites] import StarButton from '../features/favorites/StarButton'
+src/pages/DayPage.jsx:49 — {/* ✏️ [favorites] &lt;StarButton id={day.id} /&gt; */}</pre></div>

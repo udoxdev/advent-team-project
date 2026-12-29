@@ -1,0 +1,37 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Стрічка змін з GitHub». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/activity/Activity.jsx"><pre class="code">// 📜 Останні зміни в репозиторії команди — з GitHub API
+import { useEffect, useState } from 'react'
+import { config } from '../../config'
+import './activity.css'
+
+export default function Activity() {
+  const [commits, setCommits] = useState([])
+  const [error, setError] = useState('')
+
+  useEffect(() =&gt; {
+    let ignore = false
+    fetch(`https://api.github.com/repos/${config.REPO}/commits?per_page=10`)
+      .then((r) =&gt; (r.ok ? r.json() : Promise.reject(new Error('Репозиторій не знайдено — перевірте REPO в config.js'))))
+      .then((list) =&gt; !ignore &amp;&amp; setCommits(list))
+      .catch((e) =&gt; !ignore &amp;&amp; setError(e.message))
+    return () =&gt; {
+      ignore = true
+    }
+  }, [])
+
+  return (
+    &lt;section className="card activity"&gt;
+      &lt;h2&gt;📜 Що нового в проєкті&lt;/h2&gt;
+      {error &amp;&amp; &lt;p className="error"&gt;{error}&lt;/p&gt;}
+      {commits.map((c) =&gt; (
+        &lt;a key={c.sha} className="commit" href={c.html_url} target="_blank" rel="noreferrer"&gt;
+          &lt;b&gt;{c.commit.message.split('\n')[0]}&lt;/b&gt;
+          &lt;span className="muted"&gt;{c.author ? '@' + c.author.login : c.commit.author.name} · {new Date(c.commit.author.date).toLocaleDateString('uk-UA')}&lt;/span&gt;
+        &lt;/a&gt;
+      ))}
+    &lt;/section&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/activity/activity.css"><pre class="code">.activity { margin-top: 24px; }
+.commit { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #0b1426; text-decoration: none; color: #f1f5f9; }
+.commit:hover { outline: 1px solid #fbbf24; }
+.error { color: #fca5a5; margin: 0; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [activity]"><pre class="code">src/pages/TeamPage.jsx:10 — // ✏️ [activity] import Activity from '../features/activity/Activity'
+src/pages/TeamPage.jsx:32 — {/* ✏️ [activity] &lt;Activity /&gt; */}</pre></div>

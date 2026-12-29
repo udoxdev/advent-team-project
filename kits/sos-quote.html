@@ -1,0 +1,33 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Цитата дня з API». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/quote/QuoteOfDay.jsx"><pre class="code">// 💬 Випадкова цитата з DummyJSON
+import { useEffect, useState } from 'react'
+import './quote.css'
+
+export default function QuoteOfDay() {
+  const [quote, setQuote] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  function load() {
+    setLoading(true)
+    fetch('https://dummyjson.com/quotes/random')
+      .then((r) =&gt; r.json())
+      .then(setQuote)
+      .finally(() =&gt; setLoading(false))
+  }
+
+  useEffect(load, [])
+
+  return (
+    &lt;blockquote className="quote"&gt;
+      {loading ? 'Шукаємо цитату…' : quote &amp;&amp; (
+        &lt;&gt;
+          &lt;p&gt;«{quote.quote}»&lt;/p&gt;
+          &lt;footer&gt;— {quote.author}&lt;/footer&gt;
+        &lt;/&gt;
+      )}
+      &lt;button className="btn ghost" onClick={load} disabled={loading}&gt;🔄 Ще цитату&lt;/button&gt;
+    &lt;/blockquote&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/quote/quote.css"><pre class="code">.quote { margin: 0; padding: 16px 20px; border-left: 4px solid #6366f1; background: rgba(99,102,241,.1); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.quote p { margin: 0; font-size: 18px; font-style: italic; }
+.quote footer { color: #a5b4fc; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [quote]"><pre class="code">src/pages/DayPage.jsx:10 — // ✏️ [quote] import QuoteOfDay from '../features/quote/QuoteOfDay'
+src/pages/DayPage.jsx:55 — {/* ✏️ [quote] {day.type === 'quote' &amp;&amp; &lt;QuoteOfDay /&gt;} */}</pre></div>

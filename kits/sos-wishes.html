@@ -1,0 +1,67 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Стіна побажань». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/wishes/WishesPage.jsx"><pre class="code">// 💌 Стіна побажань: форма з валідацією, список у localStorage
+import { useEffect, useState } from 'react'
+import { validateWish } from './validate'
+import './wishes.css'
+
+const KEY = 'advent-wishes'
+const EMOJI = ['🎄', '🎁', '⭐', '❄️', '🦌', '🍪']
+
+export default function WishesPage() {
+  const [wishes, setWishes] = useState(() =&gt; JSON.parse(localStorage.getItem(KEY) || '[]'))
+  const [form, setForm] = useState({ name: '', text: '', emoji: '🎄' })
+  const [touched, setTouched] = useState({})
+
+  useEffect(() =&gt; localStorage.setItem(KEY, JSON.stringify(wishes)), [wishes])
+
+  const errors = validateWish(form)
+  const show = (k) =&gt; touched[k] &amp;&amp; errors[k]
+  const change = (e) =&gt; setForm({ ...form, [e.target.name]: e.target.value })
+  const blur = (e) =&gt; setTouched({ ...touched, [e.target.name]: true })
+
+  function submit(e) {
+    e.preventDefault()
+    setTouched({ name: true, text: true })
+    if (Object.keys(errors).length) return
+    setWishes([{ ...form, id: Date.now() }, ...wishes])
+    setForm({ name: '', text: '', emoji: form.emoji })
+    setTouched({})
+  }
+
+  return (
+    &lt;section className="wishes"&gt;
+      &lt;div className="hero"&gt;&lt;h1&gt;💌 Стіна побажань&lt;/h1&gt;&lt;/div&gt;
+      &lt;form className="card" onSubmit={submit} noValidate&gt;
+        &lt;input name="name" placeholder="Ваше імʼя" value={form.name} onChange={change} onBlur={blur} /&gt;
+        {show('name') &amp;&amp; &lt;small className="error"&gt;{errors.name}&lt;/small&gt;}
+        &lt;textarea name="text" rows="3" placeholder="Побажання команді…" value={form.text} onChange={change} onBlur={blur} /&gt;
+        &lt;small className="muted"&gt;{form.text.length} / 200&lt;/small&gt;
+        {show('text') &amp;&amp; &lt;small className="error"&gt;{errors.text}&lt;/small&gt;}
+        &lt;div className="emoji-pick"&gt;
+          {EMOJI.map((em) =&gt; (
+            &lt;button type="button" key={em} className={form.emoji === em ? 'on' : ''} onClick={() =&gt; setForm({ ...form, emoji: em })}&gt;{em}&lt;/button&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;button className="btn"&gt;Надіслати&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;div className="wish-list"&gt;
+        {wishes.map((w) =&gt; (
+          &lt;div className="card wish" key={w.id}&gt;&lt;span className="avatar"&gt;{w.emoji}&lt;/span&gt;&lt;p&gt;{w.text}&lt;/p&gt;&lt;b&gt;— {w.name}&lt;/b&gt;&lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/section&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/wishes/validate.js"><pre class="code">export function validateWish({ name, text }) {
+  const e = {}
+  if (name.trim().length &lt; 2) e.name = 'Імʼя — щонайменше 2 літери'
+  if (text.trim().length &lt; 5) e.text = 'Побажання — щонайменше 5 символів'
+  if (text.length &gt; 200) e.text = 'Не більше 200 символів'
+  return e
+}</pre></div><div class="code-win" data-file="src/features/wishes/wishes.css"><pre class="code">.wishes form { max-width: 560px; margin: 0 auto 20px; }
+.error { color: #fca5a5; margin: 0; }
+.emoji-pick { display: flex; gap: 6px; }
+.emoji-pick button { font-size: 22px; background: #0b1426; border: 1.5px solid #24365c; border-radius: 10px; padding: 4px 8px; cursor: pointer; }
+.emoji-pick button.on { border-color: #fbbf24; }
+.wish-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.wish p { margin: 0; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [wishes]"><pre class="code">src/App.jsx:12 — // ✏️ [wishes] import WishesPage from './features/wishes/WishesPage'
+src/App.jsx:35 — {/* ✏️ [wishes] &lt;Route path="/wishes" element={&lt;WishesPage /&gt;} /&gt; */}
+src/components/Header.jsx:20 — {/* ✏️ [wishes] &lt;NavLink to="/wishes"&gt;💌 Побажання&lt;/NavLink&gt; */}</pre></div>

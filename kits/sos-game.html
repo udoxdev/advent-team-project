@@ -1,0 +1,65 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Гра «Злови сніжинку»». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/game/CatchSnow.jsx"><pre class="code">// 🎮 «Злови сніжинку»: 20 секунд, клікай по сніжинці, що стрибає
+import { useEffect, useState } from 'react'
+import './game.css'
+
+const KEY = 'advent-best'
+const randomPlace = () =&gt; ({ x: 5 + Math.random() * 85, y: 5 + Math.random() * 80 })
+
+export default function CatchSnow() {
+  const [playing, setPlaying] = useState(false)
+  const [time, setTime] = useState(20)
+  const [score, setScore] = useState(0)
+  const [pos, setPos] = useState(randomPlace)
+  const [best, setBest] = useState(() =&gt; Number(localStorage.getItem(KEY)) || 0)
+
+  useEffect(() =&gt; {
+    if (!playing) return
+    if (time === 0) {
+      setPlaying(false)
+      if (score &gt; best) {
+        setBest(score)
+        localStorage.setItem(KEY, score)
+      }
+      return
+    }
+    const t = setTimeout(() =&gt; setTime(time - 1), 1000)
+    return () =&gt; clearTimeout(t)
+  }, [playing, time, score, best])
+
+  // сніжинка сама перестрибує щосекунди
+  useEffect(() =&gt; {
+    if (!playing) return
+    const t = setInterval(() =&gt; setPos(randomPlace()), 900)
+    return () =&gt; clearInterval(t)
+  }, [playing])
+
+  function start() {
+    setScore(0)
+    setTime(20)
+    setPlaying(true)
+  }
+
+  function hit() {
+    setScore((s) =&gt; s + 1)
+    setPos(randomPlace())
+  }
+
+  return (
+    &lt;div className="game"&gt;
+      &lt;div className="game-bar"&gt;
+        &lt;span&gt;⏱ {time} с&lt;/span&gt; &lt;span&gt;❄️ {score}&lt;/span&gt; &lt;span&gt;🏆 рекорд {best}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div className="field"&gt;
+        {playing ? (
+          &lt;button className="flake" style={{ left: pos.x + '%', top: pos.y + '%' }} onClick={hit}&gt;❄️&lt;/button&gt;
+        ) : (
+          &lt;button className="btn" onClick={start}&gt;{time === 0 ? `Ще раз! (рахунок ${score})` : '▶ Грати'}&lt;/button&gt;
+        )}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/game/game.css"><pre class="code">.game { display: flex; flex-direction: column; gap: 10px; }
+.game-bar { display: flex; gap: 18px; font-weight: 700; }
+.field { position: relative; height: 280px; border-radius: 16px; background: linear-gradient(#0b1426, #1e3a5f); border: 1px solid #24365c; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.flake { position: absolute; font-size: 34px; background: none; border: 0; cursor: pointer; transition: left .2s, top .2s; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [game]"><pre class="code">src/pages/DayPage.jsx:12 — // ✏️ [game] import CatchSnow from '../features/game/CatchSnow'
+src/pages/DayPage.jsx:57 — {/* ✏️ [game] {day.type === 'game' &amp;&amp; &lt;CatchSnow /&gt;} */}</pre></div>

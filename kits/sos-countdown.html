@@ -1,0 +1,33 @@
+<div class="big-idea" style="font-size:clamp(16px,1.5vw,21px)">Розвʼязок завдання «Зворотний відлік до свята». Розберіть кожен файл — і перепишіть своїми руками, а не копіюйте наосліп.</div><div class="code-win" data-file="src/features/countdown/Countdown.jsx"><pre class="code">// ⏳ Зворотний відлік до свята: оновлюється щосекунди
+import { useEffect, useState } from 'react'
+import { config } from '../../config'
+import './countdown.css'
+
+function left() {
+  const ms = Math.max(0, new Date(config.TARGET_DATE) - new Date())
+  return {
+    days: Math.floor(ms / 86400000),
+    hours: Math.floor(ms / 3600000) % 24,
+    minutes: Math.floor(ms / 60000) % 60,
+    seconds: Math.floor(ms / 1000) % 60
+  }
+}
+
+export default function Countdown() {
+  const [time, setTime] = useState(left)
+
+  useEffect(() =&gt; {
+    const timer = setInterval(() =&gt; setTime(left()), 1000)
+    return () =&gt; clearInterval(timer) // прибираємо таймер, коли компонент зникає
+  }, [])
+
+  return (
+    &lt;div className="countdown"&gt;
+      &lt;span&gt;До {config.TARGET_TITLE}:&lt;/span&gt;
+      &lt;b&gt;{time.days}&lt;/b&gt; дн &lt;b&gt;{time.hours}&lt;/b&gt; год &lt;b&gt;{time.minutes}&lt;/b&gt; хв &lt;b&gt;{time.seconds}&lt;/b&gt; с
+    &lt;/div&gt;
+  )
+}</pre></div><div class="code-win" data-file="src/features/countdown/countdown.css"><pre class="code">.countdown { background: rgba(239,68,68,.15); border: 1px solid #ef4444; border-radius: 999px; padding: 8px 18px; font-size: 16px; }
+.countdown span { color: #fecaca; margin-right: 6px; }
+.countdown b { color: #fbbf24; font-size: 20px; }</pre></div><div class="txt"><strong>І розкоментувати рядки:</strong></div><div class="code-win" data-file="Рядки з міткою ✏️ [countdown]"><pre class="code">src/pages/CalendarPage.jsx:6 — // ✏️ [countdown] import Countdown from '../features/countdown/Countdown'
+src/pages/CalendarPage.jsx:31 — {/* ✏️ [countdown] &lt;Countdown /&gt; */}</pre></div>

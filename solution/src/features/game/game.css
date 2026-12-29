@@ -1,0 +1,4 @@
+.game { display: flex; flex-direction: column; gap: 10px; }
+.game-bar { display: flex; gap: 18px; font-weight: 700; }
+.field { position: relative; height: 280px; border-radius: 16px; background: linear-gradient(#0b1426, #1e3a5f); border: 1px solid #24365c; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.flake { position: absolute; font-size: 34px; background: none; border: 0; cursor: pointer; transition: left .2s, top .2s; }

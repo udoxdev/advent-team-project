@@ -1,0 +1,2 @@
+.type-filter { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.type-filter .btn { padding: 7px 14px; font-size: 14px; }
